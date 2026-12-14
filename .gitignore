@@ -4,3 +4,4 @@ traces/
 .env
 eval-report.md
 dist/
+.claude/settings.local.json
