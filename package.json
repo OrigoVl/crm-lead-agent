@@ -1,0 +1,40 @@
+{
+  "name": "crm-lead-agent",
+  "version": "1.0.0",
+  "description": "Lead Intake Agent for a commercial real-estate CRM (LangGraph.js, TypeScript)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:seed": "tsx src/crm/seedCli.ts",
+    "demo": "tsx src/cli.ts demo",
+    "agent": "tsx src/cli.ts run",
+    "trace": "tsx src/cli.ts trace",
+    "start:api": "tsx src/api/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx scripts/eval.ts"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.4",
+    "@langchain/langgraph": "^1.8.0",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "pino": "^10.4.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
