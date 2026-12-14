@@ -56,6 +56,11 @@ describe('verifyDraft', () => {
   it('rejects addresses that are not from matched listings', () => {
     expect(check('Visit 500 Congress Avenue today').ok).toBe(false);
   });
+  it('understands space / NBSP thousands separators (Ukrainian style) instead of reading "3 200" as 200 (found live)', () => {
+    expect(check('Доступно 13 200 кв. футів за $44/sq ft.').ok).toBe(true);
+    expect(check('Доступно 13\u00a0200 кв. футів.').ok).toBe(true);
+    expect(check('Доступно 14 200 кв. футів.').violations.join()).toContain('size 14 200');
+  });
   it('allows figures the client themself stated', () =>
     expect(check('You asked for 12,000 sq ft and $45/sq ft.').ok).toBe(true));
 });

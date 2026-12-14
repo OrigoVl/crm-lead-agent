@@ -51,7 +51,10 @@ export function verifyDraft(
   for (const m of text.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
     if (!allowed.has(num(m[1]!))) v.push(`price $${m[1]} is not in the matched listings or the request`);
   }
-  for (const m of text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:sq\.?\s?ft|sqft|square feet|кв\.?\s?фут)/gi)) {
+  // thousands may be separated by a comma or by (non-breaking) spaces, e.g. "3 200 кв. футів" in Ukrainian text
+  for (const m of text.matchAll(
+    /(\d{1,3}(?:[\s\u00a0\u202f]\d{3})+|\d[\d,]*(?:\.\d+)?)\s*(?:sq\.?\s?ft|sqft|square feet|кв\.?\s?фут)/gi,
+  )) {
     if (!allowed.has(num(m[1]!))) v.push(`size ${m[1]} sqft is not in the matched listings or the request`);
   }
   const validIds = new Set(ctx.facts.listings.map((l) => l.id));

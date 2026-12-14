@@ -91,4 +91,27 @@ describe('maskPII', () => {
     expect(m.b[0]).toContain('***42');
     expect(m.c.n).toBe(5);
   });
+  it('company-only duplicate with a NEW contact: the dropped contact must not stay referenced by the lead (FK crash found live)', () => {
+    const facts = {
+      ...emptyFacts(),
+      contact: { action: 'created', id: 'c_new', similarity: null, name: 'X' },
+      company: { action: 'possible_duplicate', id: null, name: 'NordLab' },
+    };
+    const o = policyGate({ changeset: [contact, lead], flags: [], facts, requirements, now });
+    expect(o.changeset.some((c) => c.entity === 'contact')).toBe(false);
+    expect(o.changeset.find((c) => c.entity === 'lead')!.data).toMatchObject({
+      status: 'possible_duplicate',
+      contact_id: null,
+    });
+  });
+  it('possible duplicate keeps the link to an EXISTING contact', () => {
+    const facts = {
+      ...emptyFacts(),
+      contact: { action: 'linked_existing', id: 'c_old', similarity: 1, name: 'X' },
+      company: { action: 'possible_duplicate', id: null, name: 'NordLab' },
+    };
+    const existingLead: CrmChange = { ...lead, data: { ...lead.data, contact_id: 'c_old' } };
+    const o = policyGate({ changeset: [existingLead], flags: [], facts, requirements, now });
+    expect(o.changeset.find((c) => c.entity === 'lead')!.data.contact_id).toBe('c_old');
+  });
 });

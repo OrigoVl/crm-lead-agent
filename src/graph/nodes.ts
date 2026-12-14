@@ -114,7 +114,7 @@ export function createNodes(deps: AgentDeps) {
       node: 'extract',
       prompt: loadPrompt('extract'),
       caseId: s.caseId,
-      user: `${wrapUntrusted(san, s.input!.from)}\nKnown submarkets: ${knownSubmarkets(repo).join(', ')}`,
+      user: `${wrapUntrusted(san, s.input!.from)}\nEmail received on: ${(s.input!.receivedAt ?? new Date().toISOString()).slice(0, 10)}\nKnown submarkets: ${knownSubmarkets(repo).join(', ')}`,
       schema: LeadRequirementsSchema,
     });
     return { extraction: normalizeRequirements(data, san.text, s.input!.from, repo), tokensUsed: tokens };
@@ -133,15 +133,13 @@ export function createNodes(deps: AgentDeps) {
     });
     let label = data.label;
     let reason = data.reason;
-    const r = s.extraction!;
     if (label === 'relevant') {
       if (OUT_OF_SCOPE_RULES.some((re) => re.test(s.sanitized!.text))) {
         label = 'out_of_scope';
         reason = "rule: asks for other clients' data or legal confirmation";
-      } else if (!r.propertyType && !r.sizeMin && !r.sizeMax && !r.submarkets.length && !r.budgetPerSqft) {
-        label = 'off_topic';
-        reason = 'rule: no real-estate requirements found';
       }
+      // A relevant enquiry with no extractable requirements ("do you have anything available?") is NOT discarded:
+      // it continues as a needs_info lead so a broker can ask for the details. Silently dropping a real lead is worse.
     }
     tracer.emit(s.traceId, 'triageMessage', 'decision', { label, reason });
     if (label === 'spam' || label === 'off_topic')

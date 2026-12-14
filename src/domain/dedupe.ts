@@ -81,7 +81,9 @@ export function findCompanyCandidates(
     }
     if (qName) {
       const sim = jaroWinkler(qName, normalizeCompany(c.name));
-      if (sim >= THRESHOLDS.possible) out.push({ id: c.id, similarity: r2(sim), reason: 'similar_name' });
+      // Name alone is weak evidence (Jaro-Winkler over-rewards a shared prefix: "NordLab" vs "Northwind Traders" = 0.77),
+      // so a name-only company match needs a near-identical name (typo level, >= 0.9). Domains are the real evidence.
+      if (sim >= THRESHOLDS.existing) out.push({ id: c.id, similarity: r2(sim), reason: 'similar_name' });
     }
   }
   return out.sort((a, b) => b.similarity - a.similarity || a.id.localeCompare(b.id));

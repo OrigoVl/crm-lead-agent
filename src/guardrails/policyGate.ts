@@ -55,7 +55,9 @@ export function policyGate(i: {
         data: {
           ...lead.data,
           status: 'possible_duplicate',
-          contact_id: f.contact?.action === 'possible_duplicate' ? null : lead.data.contact_id,
+          // the contact create was dropped above, so the lead must not reference it (foreign key); only an
+          // already-existing contact can stay linked
+          contact_id: f.contact?.action === 'linked_existing' ? lead.data.contact_id : null,
         },
       };
       const cand = f.contact?.similarity != null ? ` (similarity ${f.contact.similarity})` : '';

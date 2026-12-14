@@ -1,0 +1,17 @@
+{
+  "propertyType": null,
+  "sizeMin": null,
+  "sizeMax": null,
+  "submarkets": [],
+  "budgetPerSqft": null,
+  "timeline": null,
+  "contactName": "Lena",
+  "companyName": null,
+  "phone": null,
+  "language": "en",
+  "missingFields": [
+    "propertyType",
+    "size",
+    "submarkets"
+  ]
+}

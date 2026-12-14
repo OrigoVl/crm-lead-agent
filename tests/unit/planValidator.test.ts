@@ -31,6 +31,20 @@ describe('validatePlan', () => {
     ).toBe(false);
     expect(validatePlan(P('propose_create_task'), { missingFields: [] }).ok).toBe(false);
   });
+  it('rejects a plan that skips a mandatory step (live gpt-4o-mini plan left out search_listings)', () => {
+    const noListings = FULL.filter((t) => t !== 'search_listings');
+    const v = validatePlan(P(...noListings), { missingFields: [] });
+    expect(v.ok).toBe(false);
+    expect(v.errors.join()).toContain('missing required step: search_listings');
+  });
+  it('search_listings is not required while requirements are incomplete', () => {
+    const noListings = FULL.filter((t) => t !== 'search_listings');
+    expect(validatePlan(P(...noListings), { missingFields: ['size'] }).ok).toBe(true);
+  });
+  it('every plan the fallback produces is itself valid', () => {
+    for (const m of [[], ['size'], ['propertyType', 'size', 'submarkets']])
+      expect(validatePlan(fallbackPlan(m), { missingFields: m }).ok).toBe(true);
+  });
   it('rejects more than 10 steps, empty plans and duplicate tools', () => {
     expect(validatePlan(P(...Array(11).fill('search_contacts')), { missingFields: [] }).errors.join()).toContain(
       'max is 10',

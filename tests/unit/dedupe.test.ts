@@ -80,6 +80,13 @@ describe('findCompanyCandidates', () => {
     expect(findCompanyCandidates(companies, { domain: null, name: 'ACME Corporation' })[0]!.id).toBe('co1');
     expect(findCompanyCandidates(companies, { domain: null, name: 'Totally Different Ltd' })).toEqual([]);
   });
+  it('a name-only match needs a near-identical name: a shared prefix is not a duplicate (found by a live run)', () => {
+    const seed = [{ id: 'co_2', name: 'Northwind Traders', domain: 'northwindtraders.com', industry: null }];
+    // "NordLab" vs "Northwind Traders" scores ~0.77 with Jaro-Winkler and used to be flagged as a possible duplicate
+    expect(findCompanyCandidates(seed, { domain: 'nordlab.io', name: 'NordLab' })).toEqual([]);
+    // a genuine typo still matches
+    expect(findCompanyCandidates(seed, { domain: null, name: 'Northwind Trader' })[0]).toMatchObject({ id: 'co_2' });
+  });
 });
 describe('jaroWinkler', () => {
   it('is 1 for equal strings and 0 for disjoint ones', () => {

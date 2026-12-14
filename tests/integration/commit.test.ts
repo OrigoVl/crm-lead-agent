@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CrmRepo } from '../../src/crm/repo';
 import type { CrmChange } from '../../src/schemas';
+import { emptyFacts, policyGate } from '../../src/guardrails/policyGate';
 
 let repo: CrmRepo;
 beforeEach(() => {
@@ -63,5 +64,25 @@ describe('applyChangeset', () => {
   it('updates an existing contact', () => {
     repo.applyChangeset([{ op: 'update', entity: 'contact', id: 'c_02', data: { phone: '+1 555' } }]);
     expect(repo.contacts().find((c) => c.id === 'c_02')!.phone).toBe('+1 555');
+  });
+});
+
+describe('policyGate output always commits (regression: live run hit a foreign-key failure)', () => {
+  it('company-only possible duplicate + new contact → lead without contact commits cleanly', () => {
+    const facts = {
+      ...emptyFacts(),
+      contact: { action: 'created', id: 'c_new', similarity: null, name: 'A B' },
+      company: { action: 'possible_duplicate', id: null, name: 'NordLab' },
+    };
+    const gated = policyGate({
+      changeset: [contact, lead()],
+      flags: [],
+      facts,
+      requirements: {} as never,
+      now: new Date('2026-12-14T00:00:00Z'),
+    });
+    expect(() => repo.applyChangeset(gated.changeset)).not.toThrow();
+    expect(repo.count('leads')).toBe(1);
+    expect(repo.count('contacts')).toBe(15); // the seed contacts only: no new contact was created
   });
 });

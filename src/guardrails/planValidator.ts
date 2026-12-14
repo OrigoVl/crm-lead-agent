@@ -31,6 +31,11 @@ export function validatePlan(steps: PlanStep[], ctx: { missingFields: string[] }
     }
     seen.add(s.tool);
   }
+  // Mandatory steps: the LLM chooses the order and the "why", but may not skip a step the workflow needs.
+  // (A live run showed a model leaving out search_listings, which silently produced "no listings" without a search.)
+  for (const required of fallbackPlan(ctx.missingFields).map((p) => p.tool)) {
+    if (steps.length && !seen.has(required)) errors.push(`missing required step: ${required}`);
+  }
   return { ok: errors.length === 0, errors };
 }
 
