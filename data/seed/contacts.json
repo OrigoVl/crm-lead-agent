@@ -1,0 +1,137 @@
+[
+  {
+    "id": "c_01",
+    "first_name": "John",
+    "last_name": "Smith",
+    "email": "john.smith@acme.com",
+    "phone": "+1 512 555 0101",
+    "company_id": "co_1",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_02",
+    "first_name": "Emily",
+    "last_name": "Carter",
+    "email": "emily.carter@acme.com",
+    "phone": null,
+    "company_id": "co_1",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_03",
+    "first_name": "Linda",
+    "last_name": "Park",
+    "email": "linda.park@northwindtraders.com",
+    "phone": "+1 512 555 0103",
+    "company_id": "co_2",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_04",
+    "first_name": "Alexander",
+    "last_name": "Petrenko",
+    "email": "alex.petrenko@dniprologistics.com",
+    "phone": null,
+    "company_id": "co_3",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_05",
+    "first_name": "Katherine",
+    "last_name": "Miller",
+    "email": "kmiller@globex.com",
+    "phone": null,
+    "company_id": "co_4",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_06",
+    "first_name": "Catherine",
+    "last_name": "Miller",
+    "email": "catherine.miller@initech.com",
+    "phone": null,
+    "company_id": "co_5",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_07",
+    "first_name": "Michael",
+    "last_name": "Brown",
+    "email": "michael.brown@brownlaw.com",
+    "phone": null,
+    "company_id": "co_6",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_08",
+    "first_name": "Michael",
+    "last_name": "Brown",
+    "email": "mbrown@globex.com",
+    "phone": null,
+    "company_id": "co_4",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_09",
+    "first_name": "Sofia",
+    "last_name": "Lopez",
+    "email": "sofia@sunrisecafe.com",
+    "phone": null,
+    "company_id": "co_7",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_10",
+    "first_name": "Raj",
+    "last_name": "Patel",
+    "email": "raj.patel@patelcapital.com",
+    "phone": null,
+    "company_id": "co_8",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_11",
+    "first_name": "Olga",
+    "last_name": "Shevchenko",
+    "email": "olga.s@gmail.com",
+    "phone": null,
+    "company_id": null,
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_12",
+    "first_name": "Daniel",
+    "last_name": "Wright",
+    "email": "dwright@hooli.io",
+    "phone": null,
+    "company_id": "co_9",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_13",
+    "first_name": "Nina",
+    "last_name": "Kowalski",
+    "email": "nina.kowalski@fabrikam.com",
+    "phone": null,
+    "company_id": "co_10",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_14",
+    "first_name": "Peter",
+    "last_name": "Novak",
+    "email": "p.novak@fabrikam.com",
+    "phone": null,
+    "company_id": "co_10",
+    "created_at": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": "c_15",
+    "first_name": "Tom",
+    "last_name": "Becker",
+    "email": "tom.becker@outlook.com",
+    "phone": null,
+    "company_id": null,
+    "created_at": "2026-01-15T09:00:00.000Z"
+  }
+]

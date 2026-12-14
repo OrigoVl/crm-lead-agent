@@ -1,0 +1,77 @@
+[
+  {
+    "id": "b_1",
+    "name": "Anna Reyes",
+    "email": "anna.reyes@brokerage.test",
+    "submarkets": [
+      "Midtown",
+      "Westside"
+    ],
+    "specialties": [
+      "office",
+      "flex"
+    ],
+    "seniority": "mid",
+    "active_leads": 6
+  },
+  {
+    "id": "b_2",
+    "name": "Sarah Lee",
+    "email": "sarah.lee@brokerage.test",
+    "submarkets": [
+      "Downtown",
+      "Riverside"
+    ],
+    "specialties": [
+      "office",
+      "retail"
+    ],
+    "seniority": "senior",
+    "active_leads": 4
+  },
+  {
+    "id": "b_3",
+    "name": "David Kim",
+    "email": "david.kim@brokerage.test",
+    "submarkets": [
+      "Airport",
+      "Westside"
+    ],
+    "specialties": [
+      "industrial",
+      "flex"
+    ],
+    "seniority": "senior",
+    "active_leads": 5
+  },
+  {
+    "id": "b_4",
+    "name": "Olena Marchenko",
+    "email": "olena.marchenko@brokerage.test",
+    "submarkets": [
+      "Downtown",
+      "Midtown"
+    ],
+    "specialties": [
+      "office",
+      "retail"
+    ],
+    "seniority": "mid",
+    "active_leads": 3
+  },
+  {
+    "id": "b_5",
+    "name": "Tom Walker",
+    "email": "tom.walker@brokerage.test",
+    "submarkets": [
+      "Riverside",
+      "Airport"
+    ],
+    "specialties": [
+      "retail",
+      "industrial"
+    ],
+    "seniority": "junior",
+    "active_leads": 2
+  }
+]

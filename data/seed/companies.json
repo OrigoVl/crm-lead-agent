@@ -1,0 +1,62 @@
+[
+  {
+    "id": "co_1",
+    "name": "Acme Corp",
+    "domain": "acme.com",
+    "industry": "Technology"
+  },
+  {
+    "id": "co_2",
+    "name": "Northwind Traders",
+    "domain": "northwindtraders.com",
+    "industry": "Logistics"
+  },
+  {
+    "id": "co_3",
+    "name": "Dnipro Logistics",
+    "domain": "dniprologistics.com",
+    "industry": "Logistics"
+  },
+  {
+    "id": "co_4",
+    "name": "Globex",
+    "domain": "globex.com",
+    "industry": "Manufacturing"
+  },
+  {
+    "id": "co_5",
+    "name": "Initech",
+    "domain": "initech.com",
+    "industry": "Software"
+  },
+  {
+    "id": "co_6",
+    "name": "Brown & Partners Law",
+    "domain": "brownlaw.com",
+    "industry": "Legal"
+  },
+  {
+    "id": "co_7",
+    "name": "Sunrise Cafe",
+    "domain": "sunrisecafe.com",
+    "industry": "Hospitality"
+  },
+  {
+    "id": "co_8",
+    "name": "Patel Capital",
+    "domain": "patelcapital.com",
+    "industry": "Finance"
+  },
+  {
+    "id": "co_9",
+    "name": "Hooli",
+    "domain": "hooli.io",
+    "industry": "Software"
+  },
+  {
+    "id": "co_10",
+    "name": "Fabrikam",
+    "domain": "fabrikam.com",
+    "industry": "Retail"
+  }
+]
