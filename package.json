@@ -20,7 +20,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "screenshots": "node scripts/screenshots.mjs",
-    "screenshots:ui": "node scripts/ui-screenshots.mjs"
+    "screenshots:ui": "node scripts/ui-screenshots.mjs",
+    "judge:calibrate": "tsx scripts/judge-calibrate.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.5.4",

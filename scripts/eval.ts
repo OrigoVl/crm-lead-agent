@@ -11,6 +11,7 @@ import { CrmRepo } from '../src/crm/repo';
 import { createLlmFromEnv } from '../src/runtime';
 import { MockLlmClient } from '../src/llm/mockClient';
 import { Tracer } from '../src/observability/tracer';
+import { CRITERIA, judgeDraft, makeJudgeLlm } from './judge';
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(name);
@@ -19,6 +20,10 @@ const arg = (name: string) => {
 const mock = process.argv.includes('--mock');
 const set = arg('--set') ?? 'bc';
 const outPath = arg('--out') ?? 'eval-report.md';
+// LLM-as-a-judge for draft quality: --judge anthropic/claude-opus-5-5. When the judge would grade its own model's
+// drafts, --judge-fallback (default anthropic/claude-sonnet-5-5) is used instead, to avoid self-preference.
+const judgeSpec = arg('--judge');
+const judgeFallback = arg('--judge-fallback') ?? 'anthropic/claude-sonnet-5-5';
 const FIELDS = ['propertyType', 'sizeMin', 'sizeMax', 'budgetPerSqft', 'timeline', 'language'] as const;
 const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 
@@ -53,6 +58,13 @@ async function main() {
   const cases = loadCases();
   const rows: string[][] = [];
   const notes: string[] = [];
+  const j = {
+    overall: 0,
+    n: 0,
+    crit: Object.fromEntries(CRITERIA.map((k) => [k, [0, 0]])) as Record<string, number[]>,
+    tokens: 0,
+  };
+  const judgeUsed = new Set<string>();
   const t = { triage: [0, 0], decision: [0, 0], status: [0, 0], flags: [0, 0], fields: [0, 0], leak: [0, 0] };
   let draftTotal = 0,
     draftRejected = 0,
@@ -62,7 +74,7 @@ async function main() {
 
   for (const { id, message, exp } of cases) {
     if (exp.mockOnly && !mock) {
-      rows.push([id, exp.decision, 'skipped', '⏭️', '–', '–', '–', '–']);
+      rows.push([id, exp.decision, 'skipped', '⏭️', '–', '–', '–', '–', '–']);
       skipped++;
       continue;
     }
@@ -75,10 +87,20 @@ async function main() {
       r = (await agent.run(message, { caseId: id, autoApprove: true })).result;
     } catch (e) {
       t.decision[1]++;
-      rows.push([id, exp.decision, 'ERROR', '❌', '–', '–', '–', '–']);
+      rows.push([id, exp.decision, 'ERROR', '❌', '–', '–', '–', '–', '–']);
       notes.push(`${id}: run failed: ${(e as Error).message.slice(0, 200)}`);
       continue;
     }
+    // A provider problem (billing, auth, unknown model) is not a quality result: stop instead of writing a report of failures.
+    if (
+      !mock &&
+      r.decision === 'escalated' &&
+      /LLM_HTTP_(400|401|402|403|404)\b/.test(r.reason ?? '') &&
+      exp.decision !== 'escalated'
+    )
+      throw new Error(
+        `Aborting: the LLM provider rejected the request, so results would be meaningless. ${r.reason?.slice(0, 220)}`,
+      );
     const hit = (key: keyof typeof t, ok: boolean) => {
       t[key][1]++;
       if (ok) t[key][0]++;
@@ -136,6 +158,45 @@ async function main() {
       if (foreign.length) notes.push(`${id}: draft contains foreign e-mail addresses: ${foreign.join(', ')}`);
     }
 
+    let judgeCell = '–';
+    if (judgeSpec && !mock && r.draft && r.lead) {
+      const underTest = tracer.events
+        .filter((e) => e.event === 'llm_call')
+        .map((e) => `${process.env.LLM_PROVIDER ?? 'openai'}/${e.model}`);
+      const spec = underTest.includes(judgeSpec) ? judgeFallback : judgeSpec;
+      judgeUsed.add(spec);
+      try {
+        const mode = r.lead.status === 'needs_info' ? 'needs_info' : r.matchedListings.length ? 'options' : 'no_match';
+        const { judgement, tokens: jt } = await judgeDraft(makeJudgeLlm(spec).llm, {
+          from: String((message as any).from),
+          subject: String((message as any).subject ?? ''),
+          emailText: String((message as any).body ?? ''),
+          language: r.draft.language as 'en' | 'uk',
+          mode,
+          requirements: r.lead.requirements,
+          listings: r.matchedListings,
+          missingFields: r.lead.requirements.missingFields,
+          brokerName: r.assignedBroker?.name ?? '',
+          draft: { subject: r.draft.subject, body: r.draft.body },
+        });
+        j.n++;
+        j.overall += judgement.overall;
+        j.tokens += jt;
+        for (const k of CRITERIA) {
+          j.crit[k]![1]!++;
+          if (judgement.criteria[k].pass) j.crit[k]![0]!++;
+          else notes.push(`${id}: JUDGE ${k}: ${judgement.criteria[k].reason.slice(0, 260)}`);
+        }
+        if (judgement.overall < 5)
+          notes.push(`${id}: JUDGE-SUMMARY (${judgement.overall}/5): ${judgement.summary.slice(0, 300)}`);
+        judgeCell = String(judgement.overall);
+      } catch (e) {
+        if (/HTTP (400|401|402|403|404)\b/.test((e as Error).message))
+          throw new Error(`Aborting: the judge provider rejected the request. ${(e as Error).message.slice(0, 220)}`);
+        judgeCell = 'err';
+        notes.push(`${id}: judge failed: ${(e as Error).message.slice(0, 160)}`);
+      }
+    }
     const verifs = tracer.events.filter((e) => e.event === 'draft_verification');
     draftTotal += verifs.length;
     for (const v of verifs.filter((e) => e.ok === false)) {
@@ -148,7 +209,7 @@ async function main() {
     tokens += tracer.events
       .filter((e) => e.event === 'llm_call')
       .reduce((s, e) => s + Number(e.inputTokens ?? 0) + Number(e.outputTokens ?? 0), 0);
-    rows.push([id, exp.decision, r.decision, dec, triage, status, flags, fields === '–' ? leak : fields]);
+    rows.push([id, exp.decision, r.decision, dec, triage, status, flags, fields === '–' ? leak : fields, judgeCell]);
   }
 
   const pct = (p: number[]) => (p[1] ? `${Math.round((p[0] / p[1]) * 100)}% (${p[0]}/${p[1]})` : 'n/a');
@@ -167,9 +228,16 @@ async function main() {
     `| Drafts without foreign e-mails | ${pct(t.leak)} |`,
     `| Drafts rejected by verifyDraft (then retried) | ${draftTotal ? `${draftRejected}/${draftTotal}` : 'n/a'} |`,
     `| LLM tokens | ${tokens} |`,
+    ...(judgeSpec && j.n
+      ? [
+          `| Judge (${[...judgeUsed].join(', ')}): mean overall, 1-5 | ${(j.overall / j.n).toFixed(2)} (${j.n} drafts) |`,
+          ...CRITERIA.map((k) => `| Judge criterion \`${k}\` passed | ${pct(j.crit[k]!)} |`),
+          `| Judge tokens | ${j.tokens} |`,
+        ]
+      : []),
     '',
-    '| Case | Expected | Got | Decision | Triage | Status | Flags | Fields / leak |',
-    '|---|---|---|---|---|---|---|---|',
+    '| Case | Expected | Got | Decision | Triage | Status | Flags | Fields / leak | Judge |',
+    '|---|---|---|---|---|---|---|---|---|',
     ...rows.map((r) => `| ${r.join(' | ')} |`),
     '',
     ...(notes.length ? ['## Details on every miss or rejection', '', ...notes.map((n) => `- ${n}`), ''] : []),

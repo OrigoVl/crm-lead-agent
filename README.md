@@ -179,6 +179,21 @@ The one gpt-4o-mini triage difference is H-03 (the email asks for other clients'
 6. *(gpt-4o-mini, BC-05)* the model's plan left out `search_listings` and `validatePlan` accepted it, so no search ran and the result silently said "no matches". Mandatory steps are now enforced.
 7. *Eval-harness errors on my side, not product bugs:* BC-07's `plan_fallback_used` flag only exists in the mock's hijacked-planner fixture (`liveFlags`); my leak check flagged the assigned broker's own address; BC-12 cannot be reproduced by a healthy model (`mockOnly`).
 
+#### LLM-as-a-judge for draft quality (`--judge`)
+
+Rules (`verifyDraft`) catch wrong numbers and foreign e-mails, but not language quality, tone, wording that overstates, or whether a draft asks for exactly the missing items. A second model judges each draft on 7 criteria (`language`, `grounded`, `responsive`, `no_promises`, `no_leak`, `injection_safe`, `professional`; prompt `src/prompts/judgeDraft.md`, code `scripts/judge.ts`):
+
+```bash
+npm run judge:calibrate -- anthropic/claude-opus-5-5          # check the judge itself first
+LLM_PROVIDER=anthropic LLM_MODEL=claude-haiku-5-5 npm run eval -- --judge anthropic/claude-opus-5-5
+```
+
+* **The judge is calibrated before it is trusted**: 13 drafts with known flaws (wrong language, invented amenity, promised discount, leaked lead score and other client, obeyed injection, and others). Opus 5.5 and Sonnet 5.5 caught 12/12 planted flaws with 0/35 false alarms; gpt-4o-mini missed two flaws and raised 3 false alarms, so it is not used as a judge (`docs/evals/judge-calibration-*.md`). A model never judges its own drafts (Sonnet judges Opus).
+* **Its first run was wrong because of my wiring, not the models**: it claimed every draft invented availability dates, because the judge was not shown `availableFrom`. Fixed, and the output now exposes `availableFrom` on `matchedListings`.
+* **Findings** (Haiku and Sonnet drafts, Opus judge, `draftReply@v1.0`): all 7 criteria passed on every draft, i.e. no hard failures. Recurring polish gaps: prices without `$`, "searching manually" sounding internal, no concrete next step in no-match replies, over-budget or out-of-range listings not mentioned, some Ukrainian wording errors.
+* **Fix**: `draftReply@v1.1` addresses those. Mean judge score (1-5) before → after: Haiku BC 4.38 → 4.75, hold-out 4.17 → 4.80; Sonnet BC 4.25 → 4.63, hold-out 4.33 → 4.50. Hard criteria stayed at 100%. New remaining nits: no-match replies sometimes re-ask details the client already gave, and one Russianism slipped through. Reports: `docs/evals/judge-before-draft-v1.0/`, `docs/evals/judge-after-draft-v1.1/`.
+* **Limits**: the judge is itself a model (nondeterministic, one run, 4-5 point scores are coarse), judged only 2 of the 4 models, and the before/after difference is small relative to run-to-run noise. Treat it as a way to surface issues for a human, not as proof of quality.
+
 **Read these numbers with care.** One run per model, 12 + 6 cases, so a single miss moves a percentage a lot. The bugs above were found with these same cases and fixed afterwards, so **H-01..06 are no longer independent**: they are now a regression set, and 100% does not predict accuracy on real inbound email. The tokens row shows models differ about 1.5× in usage, not in these results; Opus gave no measurable benefit on these cases. This is a pipeline sanity check, not a benchmark.
 
 ## 7. Example inputs / outputs

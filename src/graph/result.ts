@@ -28,12 +28,13 @@ export function buildResult(s: AgentStateType, override?: Decision): AgentResult
         : null,
     company: proposed && f.company ? { action: f.company.action, id: f.company.id, name: f.company.name } : null,
     matchedListings: proposed
-      ? f.listings.map(({ id, title, submarket, sizeSqft, pricePerSqft, matchScore }) => ({
+      ? f.listings.map(({ id, title, submarket, sizeSqft, pricePerSqft, availableFrom, matchScore }) => ({
           id,
           title,
           submarket,
           sizeSqft,
           pricePerSqft,
+          availableFrom,
           matchScore,
         }))
       : [],

@@ -146,6 +146,7 @@ export const AgentResultSchema = z.object({
       submarket: z.string(),
       sizeSqft: z.number(),
       pricePerSqft: z.number(),
+      availableFrom: z.string(),
       matchScore: z.number(),
     }),
   ),
