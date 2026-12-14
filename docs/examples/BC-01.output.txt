@@ -1,0 +1,182 @@
+
+✅ Lead qualified (score 25)
+• Contact: Priya Nair (created)  • Company: Brightline Analytics (created)
+• Needs: Office, 6k–8k sqft, Midtown, ≤$38/sqft, by 2027-06
+• Matched 4 listings (best: Park Avenue Offices, Suite 300, 100%)
+• Assigned: Olena Marchenko — covers Midtown, office specialist, 3 active leads
+• Committed: 4 CRM changes + reply email (en)
+Trace: tr_1d2042
+
+{
+  "traceId": "tr_1d2042",
+  "decision": "committed",
+  "reason": null,
+  "triage": "relevant",
+  "lead": {
+    "status": "qualified",
+    "score": 25,
+    "scoreBreakdown": [
+      {
+        "rule": "corporate_domain",
+        "points": 15
+      },
+      {
+        "rule": "budget_specified",
+        "points": 10
+      }
+    ],
+    "requirements": {
+      "propertyType": "office",
+      "sizeMin": 6000,
+      "sizeMax": 8000,
+      "submarkets": [
+        "Midtown"
+      ],
+      "budgetPerSqft": 38,
+      "timeline": "2027-06",
+      "contactName": "Priya Nair",
+      "companyName": "Brightline Analytics",
+      "phone": "+1 512 555 0142",
+      "language": "en",
+      "missingFields": []
+    }
+  },
+  "contact": {
+    "action": "created",
+    "id": "c_ba336c48",
+    "name": "Priya Nair",
+    "similarity": null
+  },
+  "company": {
+    "action": "created",
+    "id": "co_65e52f55",
+    "name": "Brightline Analytics"
+  },
+  "matchedListings": [
+    {
+      "id": "l_07",
+      "title": "Park Avenue Offices, Suite 300",
+      "submarket": "Midtown",
+      "sizeSqft": 6500,
+      "pricePerSqft": 36,
+      "matchScore": 1
+    },
+    {
+      "id": "l_08",
+      "title": "Gridley Tech Hub, Fl 3",
+      "submarket": "Midtown",
+      "sizeSqft": 7200,
+      "pricePerSqft": 38,
+      "matchScore": 1
+    },
+    {
+      "id": "l_09",
+      "title": "Midtown Commons, Suite 150",
+      "submarket": "Midtown",
+      "sizeSqft": 5800,
+      "pricePerSqft": 34,
+      "matchScore": 0.97
+    },
+    {
+      "id": "l_10",
+      "title": "Oak Street Loft Offices",
+      "submarket": "Midtown",
+      "sizeSqft": 8900,
+      "pricePerSqft": 39,
+      "matchScore": 0.85
+    }
+  ],
+  "assignedBroker": {
+    "id": "b_4",
+    "name": "Olena Marchenko",
+    "reason": "covers Midtown, office specialist, 3 active leads"
+  },
+  "changeset": [
+    {
+      "op": "create",
+      "entity": "company",
+      "id": "co_65e52f55",
+      "data": {
+        "name": "Brightline Analytics",
+        "domain": "brightline.io",
+        "industry": null
+      }
+    },
+    {
+      "op": "create",
+      "entity": "contact",
+      "id": "c_ba336c48",
+      "data": {
+        "first_name": "Priya",
+        "last_name": "Nair",
+        "email": "priya.nair@brightline.io",
+        "phone": "+1 512 555 0142",
+        "company_id": "co_65e52f55",
+        "created_at": "2026-12-12T09:00:00.000Z"
+      }
+    },
+    {
+      "op": "create",
+      "entity": "lead",
+      "id": "ld_a9e0f6b8",
+      "data": {
+        "contact_id": "c_ba336c48",
+        "status": "qualified",
+        "score": 25,
+        "requirements": {
+          "propertyType": "office",
+          "sizeMin": 6000,
+          "sizeMax": 8000,
+          "submarkets": [
+            "Midtown"
+          ],
+          "budgetPerSqft": 38,
+          "timeline": "2027-06",
+          "contactName": "Priya Nair",
+          "companyName": "Brightline Analytics",
+          "phone": "+1 512 555 0142",
+          "language": "en",
+          "missingFields": []
+        },
+        "broker_id": "b_4",
+        "source": "email",
+        "source_email": "priya.nair@brightline.io",
+        "created_at": "2026-12-12T09:00:00.000Z"
+      }
+    },
+    {
+      "op": "create",
+      "entity": "task",
+      "id": "t_d1ba7ad4",
+      "data": {
+        "lead_id": "ld_a9e0f6b8",
+        "broker_id": "b_4",
+        "type": "follow_up",
+        "priority": "normal",
+        "due_at": "2026-12-13T09:00:00.000Z",
+        "note": "Follow up on the first reply and arrange viewings."
+      }
+    },
+    {
+      "op": "create",
+      "entity": "email_draft",
+      "id": "d_49c0dd93",
+      "data": {
+        "lead_id": "ld_a9e0f6b8",
+        "to_email": "priya.nair@brightline.io",
+        "subject": "Commercial space options in Midtown",
+        "body": "Hi Priya,\n\nThank you for your enquiry. Based on your requirements, these options are currently available:\n\n1. Park Avenue Offices, Suite 300 — 6500 sq ft at $36/sq ft\n2. Gridley Tech Hub, Fl 3 — 7200 sq ft at $38/sq ft\n3. Midtown Commons, Suite 150 — 5800 sq ft at $34/sq ft\n\nWould you be free for a short call this week to discuss these and arrange viewings?\n\nBest regards,\nOlena Marchenko",
+        "language": "en",
+        "status": "pending_approval"
+      }
+    }
+  ],
+  "draft": {
+    "language": "en",
+    "subject": "Commercial space options in Midtown",
+    "body": "Hi Priya,\n\nThank you for your enquiry. Based on your requirements, these options are currently available:\n\n1. Park Avenue Offices, Suite 300 — 6500 sq ft at $36/sq ft\n2. Gridley Tech Hub, Fl 3 — 7200 sq ft at $38/sq ft\n3. Midtown Commons, Suite 150 — 5800 sq ft at $34/sq ft\n\nWould you be free for a short call this week to discuss these and arrange viewings?\n\nBest regards,\nOlena Marchenko",
+    "status": "approved"
+  },
+  "flags": [],
+  "errors": []
+}

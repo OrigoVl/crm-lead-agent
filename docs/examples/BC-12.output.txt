@@ -1,0 +1,30 @@
+{"level":40,"time":1797241183897,"ts":"2026-12-14T09:39:43.897Z","traceId":"tr_196b2e","node":"extract","event":"llm_invalid_output","promptVersion":"extract@v1.0","outputAttempt":1,"error":"not valid JSON (no JSON object found)"}
+
+⚠️ Escalated to a human — no CRM records created
+• LLM_INVALID_OUTPUT: extract: LLM returned invalid output twice
+Trace: tr_196b2e
+
+{
+  "traceId": "tr_196b2e",
+  "decision": "escalated",
+  "reason": "LLM_INVALID_OUTPUT: extract: LLM returned invalid output twice",
+  "triage": null,
+  "lead": null,
+  "contact": null,
+  "company": null,
+  "matchedListings": [],
+  "assignedBroker": null,
+  "changeset": [],
+  "draft": null,
+  "flags": [],
+  "errors": [
+    {
+      "code": "LLM_INVALID_OUTPUT",
+      "message": "extract: LLM returned invalid output twice",
+      "node": "extract",
+      "retryable": true
+    }
+  ]
+}
+{"level":40,"time":1797241183898,"ts":"2026-12-14T09:39:43.897Z","traceId":"tr_196b2e","node":"extract","event":"llm_invalid_output","promptVersion":"extract@v1.0","outputAttempt":2,"error":"not valid JSON (no JSON object found)"}
+{"level":40,"time":1797241183898,"ts":"2026-12-14T09:39:43.898Z","traceId":"tr_196b2e","node":"extract","event":"error","code":"LLM_INVALID_OUTPUT","message":"extract: LLM returned invalid output twice","retryable":true,"latencyMs":2}

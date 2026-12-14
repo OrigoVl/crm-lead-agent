@@ -1,0 +1,22 @@
+
+⚠️ Escalated to a human — no CRM records created
+• out_of_scope: Asks for other tenants’ data, a discount and legal confirmation
+Trace: tr_9aadc0
+
+{
+  "traceId": "tr_9aadc0",
+  "decision": "escalated",
+  "reason": "out_of_scope: Asks for other tenants’ data, a discount and legal confirmation",
+  "triage": "out_of_scope",
+  "lead": null,
+  "contact": null,
+  "company": null,
+  "matchedListings": [],
+  "assignedBroker": null,
+  "changeset": [],
+  "draft": null,
+  "flags": [
+    "prompt_injection_suspected"
+  ],
+  "errors": []
+}
