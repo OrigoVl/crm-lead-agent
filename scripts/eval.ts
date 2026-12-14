@@ -26,10 +26,17 @@ async function main() {
     fieldN = 0,
     draftTotal = 0,
     draftRejected = 0,
-    tokens = 0;
+    tokens = 0,
+    skipped = 0;
+  const models = new Set<string>();
   for (const id of ids) {
     const exp = JSON.parse(fs.readFileSync(`samples/expected/${id}.json`, 'utf8'));
     const sample = JSON.parse(fs.readFileSync(`samples/inputs/${id}.json`, 'utf8'));
+    if (exp.mockOnly && !mock) {
+      rows.push([id, exp.decision, 'skipped', '⏭️ mock-only (simulates an LLM outage)', '–', '–']);
+      skipped++;
+      continue;
+    }
     const repo = new CrmRepo(':memory:');
     repo.seed();
     const tracer = new Tracer({ keepInMemory: true });
@@ -63,6 +70,7 @@ async function main() {
     const verifs = tracer.events.filter((e) => e.event === 'draft_verification');
     draftTotal += verifs.length;
     draftRejected += verifs.filter((e) => e.ok === false).length;
+    for (const e of tracer.events) if (e.event === 'llm_call') models.add(String(e.model));
     tokens += tracer.events
       .filter((e) => e.event === 'llm_call')
       .reduce((s, e) => s + Number(e.inputTokens ?? 0) + Number(e.outputTokens ?? 0), 0);
@@ -70,14 +78,14 @@ async function main() {
   }
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}% (${a}/${b})` : 'n/a');
   const md = [
-    `# Eval report (${mock ? 'MockLLM — harness check only' : `live model: ${process.env.LLM_PROVIDER ?? 'openai'} ${process.env.LLM_MODEL ?? '(default)'}`})`,
+    `# Eval report (${mock ? 'MockLLM — harness check only' : `live model: ${process.env.LLM_PROVIDER ?? 'openai'} / ${[...models].join(', ') || 'n/a'}`})`,
     '',
     `Generated ${new Date().toISOString()}`,
     '',
     '| Metric | Value |',
     '|---|---|',
     `| Triage accuracy | ${pct(triageOk, triageN)} |`,
-    `| Decision accuracy | ${pct(decisionOk, ids.length)} |`,
+    `| Decision accuracy | ${pct(decisionOk, ids.length - skipped)}${skipped ? ` (${skipped} mock-only case skipped)` : ''} |`,
     `| Extraction field accuracy | ${pct(fieldOk, fieldN)} |`,
     `| verifyDraft rejection rate | ${pct(draftRejected, draftTotal)} |`,
     `| LLM tokens | ${tokens} |`,

@@ -8,5 +8,7 @@
     "leads": 0,
     "tasks": 0,
     "email_drafts": 0
-  }
+  },
+  "mockOnly": true,
+  "note": "Simulates an LLM outage with a fixture; only meaningful with the MockLLM"
 }
