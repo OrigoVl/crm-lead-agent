@@ -968,3 +968,986 @@ emails found:
 ```
 {"command":"python3 - <<'EOF'\np='scripts/export-claude-log.ts'\ns=open(p).read()\ns=s.replace(\"\"\"const home = os.homedir();\nexport function sanitize(s: string): string {\n  return s\n    .split(home).join('~')\"\"\",\"\"\"const home = os.homedir();\n// extra words to redact, supplied at runtime so they never appear in the source: LOG_REDACT=word1,word2\nconst extra = (process.env.LOG_REDACT ?? '').split(',').map((w) => w.trim()).filter(Boolean);\nexport function sanitize(s: string): string  … [+819 chars]
 ```
+
+<details><summary>tool result</summary>
+
+```
+wrote docs/claude-code-session.md: 524 blocks, 1 user turns
+handle hits: 0  home-dir hits: 0  token hits: 0
+emails in log:
+handle hits in tracked files / history:
+69c676fa2ea60f9a92aa002b0b7cd95ecfd5f1a7:docs/claude-code-session.md:1
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"W=$(echo ahsimratava | rev) && git add scripts/export-claude-log.ts docs/claude-code-session.md && git commit -q --amend -m \"Update Claude Code session log (+ runtime redaction option in exporter)\" -m \"Co-Authored-By: Claude Sonnet 5.5 <[email]>\" && git push -q --force-with-lease origin main && echo pushed && echo \"history hits now: $(git grep -c \"$W\" $(git rev-list --all) -- . 2>/dev/null | wc -l | tr -d ' ')\" && git log --oneline | head -3 && git status -sb | head -1 && npx … [+36 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Destructive or Unwanted Actions]. If you have other tasks that don't depend on this action, continue working on those. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete  … [+336 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:42:14)
+
+The force-push was denied, so I won't work around it. I'll check that nothing partially ran.
+
+**🔧 Bash**
+
+```
+{"command":"git status -sb && git log --oneline | head -3 && git diff --stat | tail -3"}
+```
+
+<details><summary>tool result</summary>
+
+```
+## main...origin/main
+ M docs/claude-code-session.md
+ M scripts/export-claude-log.ts
+69c676f Update Claude Code session log
+6b1c4bb Add README, example runs/traces and Claude Code log exporter
+17a71be Add CLI, NestJS API and eval harness
+ docs/claude-code-session.md  | 23 +++++++++++++++++++++--
+ scripts/export-claude-log.ts |  4 +++-
+ 2 files changed, 24 insertions(+), 3 deletions(-)
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"git add scripts/export-claude-log.ts docs/claude-code-session.md && git commit -q -m \"Redact session log; add runtime redaction option to exporter\" -m \"Co-Authored-By: Claude Sonnet 5.5 <[email]>\" && git push -q origin main && git log --oneline | head -2 && git status -sb | head -1 && npx tsc --noEmit && echo typecheck-ok"}
+```
+
+<details><summary>tool result</summary>
+
+```
+4cbdfc3 Redact session log; add runtime redaction option to exporter
+69c676f Update Claude Code session log
+## main...origin/main
+typecheck-ok
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:42:31)
+
+The project is built and pushed to a public repo: https://github.com/OrigoVl/crm-lead-agent
+
+One small leak remains in git history. The Claude Code log in the commit `69c676f` contains the first half of your email address (the part before the `@`), from a leak-check command I ran. The current files on `main` are clean, but the old commit is still visible in the history. To remove it, I need to amend that commit and force-push. The auto-mode classifier blocked that, so I didn't. If you want it scrubbed, run this yourself, since I can't:
+`! git -C ~/Documents/projects/crm-lead-agent rebase -i 6b1c4bb` (or tell me to retry once you've allowed force-push). The alternative is to delete and re-create the repo.
+
+**What's in the repo**
+- The agent is a LangGraph.js workflow: validate, sanitize, extract, triage, plan, validate the plan, run tools, policy check, draft reply, fact-check the draft, human approval, commit.
+- There are 8 tools, SQLite seed data (15 contacts, 41 listings, 5 brokers), a CLI, a NestJS API, an eval script, and `samples/` for BC-01 to BC-12.
+- The README covers every section the assignment requires, including "Not in production today".
+- Example outputs and traces are in `docs/examples/`.
+- The Claude Code session log is `docs/claude-code-session.md`. It has your prompts, my replies and tool calls. Thinking blocks and system reminders are left out, and emails, tokens and your home path are masked. It only covers the session up to my last export.
+
+**What I verified**
+- `npm run typecheck` passes.
+- `npm test` passes all 125 tests, offline.
+- A fresh clone of the pushed repo passes `npm install`, `npm run db:seed`, `npm run demo` and `npm test`.
+- I also ran the real API server: `POST /leads/intake` returned `pending_approval`, then `POST /runs/<id>/approve` returned `committed`.
+
+**What isn't verified**
+- The tests use a mock LLM with fixtures I wrote by hand. They prove the orchestration and guardrails, not how well a real model does.
+- The OpenAI and Anthropic clients and `npm run eval` against a real model have not been run, because I didn't use any API key. The README says this and claims no real-model accuracy numbers.
+
+**Git identity:** the commits are authored as `OrigoVl <[email]>`, so your personal email isn't public.
+
+## 👤 User — turn 2 (2026-12-14 09:43:39)
+
+<bash-input> git -C ~/Documents/projects/crm-lead-agent rebase -i 6b1c4bb</bash-input>
+
+## 👤 User — turn 3 (2026-12-14 09:43:39)
+
+<bash-stdout>Successfully rebased and updated refs/heads/main.</bash-stdout><bash-stderr></bash-stderr>
+
+### 🤖 Assistant (2026-12-14 09:43:41)
+
+The rebase finished. I'll check what it did locally before anything gets pushed.
+
+**🔧 Bash**
+
+```
+{"command":"W=$(echo ahsimratava | rev) && git status -sb | head -3 && git log --oneline | head -5 && echo \"local history hits: $(git grep -l \"$W\" $(git rev-list HEAD) -- . 2>/dev/null | wc -l | tr -d ' ')\" && git diff origin/main --stat | tail -2"}
+```
+
+<details><summary>tool result</summary>
+
+```
+## main...origin/main
+4cbdfc3 Redact session log; add runtime redaction option to exporter
+69c676f Update Claude Code session log
+6b1c4bb Add README, example runs/traces and Claude Code log exporter
+17a71be Add CLI, NestJS API and eval harness
+bc667f5 Add 12 business-case samples, expected outputs, MockLLM fixtures and e2e tests
+local history hits: 1
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:43:47)
+
+The rebase changed nothing: `main` still matches `origin/main`, and `69c676f` is still in the history with the email fragment. Because it was an interactive rebase, I assume you saved the todo list unchanged (no `edit` or `drop` on that commit).
+
+The simplest fix is to fold the two log commits together. That removes `69c676f`, and the cleaned file from `4cbdfc3` replaces it. Run this yourself:
+
+```
+! git -C ~/Documents/projects/crm-lead-agent reset --soft 6b1c4bb && git -C ~/Documents/projects/crm-lead-agent commit -m "Add redacted Claude Code session log; runtime redaction option in exporter" && git -C ~/Documents/projects/crm-lead-agent push --force-with-lease origin main
+```
+
+This replaces the two latest commits with one that holds the same, cleaned files. The `reset --soft` keeps your working tree. The old `69c676f` stays reachable on GitHub by its SHA for a while, but it will no longer be in any branch.
+
+If you'd rather I do it, allow the force-push in your Claude Code permission settings and tell me. The other option is to leave it, since it's only the first half of the address.
+
+## 👤 User — turn 4 (2026-12-14 09:44:01)
+
+<bash-input> git -C ~/Documents/projects/crm-lead-agent reset --soft 6b1c4bb && git -C ~/Documents/projects/crm-lead-agent commit -m "Add redacted Claude Code session log; runtime redaction option in exporter" && git -C ~/Documents/projects/crm-lead-agent push --force-with-lease origin main</bash-input>
+
+## 👤 User — turn 5 (2026-12-14 09:44:03)
+
+<bash-stdout>[main 251cb3a] Add redacted Claude Code session log; runtime redaction option in exporter
+ 2 files changed, 166 insertions(+), 2 deletions(-)
+To https://github.com/OrigoVl/crm-lead-agent.git
+ + 4cbdfc3...251cb3a main -&gt; main (forced update)</bash-stdout><bash-stderr></bash-stderr>
+
+### 🤖 Assistant (2026-12-14 09:44:04)
+
+Let me verify the result.
+
+**🔧 Bash**
+
+```
+{"command":"W=$(echo ahsimratava | rev) && git status -sb | head -2 && git log --oneline | head -3 && echo \"history hits: $(git grep -l \"$W\" $(git rev-list --all) -- . 2>/dev/null | wc -l | tr -d ' ')\" && git fetch -q && git rev-parse HEAD origin/main"}
+```
+
+<details><summary>tool result</summary>
+
+```
+## main...origin/main
+251cb3a Add redacted Claude Code session log; runtime redaction option in exporter
+6b1c4bb Add README, example runs/traces and Claude Code log exporter
+17a71be Add CLI, NestJS API and eval harness
+history hits: 0
+251cb3a67e3d42286d9424603d21dc28938a4a20
+251cb3a67e3d42286d9424603d21dc28938a4a20
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:44:09)
+
+Fixed. `main` on GitHub is now `251cb3a`, which matches your local branch. No commit in the repo history contains the email fragment any more.
+
+One thing I can't remove from my side: the old commits `69c676f` and `4cbdfc3` may stay reachable on GitHub by their direct SHA for a while, until GitHub garbage-collects them. No branch points to them, and the exposure is only the first half of the address. If you want it gone sooner, you can ask GitHub Support to purge cached objects, but I wouldn't bother.
+
+The repo is ready to submit: https://github.com/OrigoVl/crm-lead-agent
+
+## 👤 User — turn 6 (2026-12-14 09:46:30)
+
+create .Claude folder and add agents tools hooks and subagents thats need in this project, help write code, deploy, check, write tests and other agets that help work with this project
+
+### 🤖 Assistant (2026-12-14 09:46:46)
+
+I'll add `.claude/` with project-specific subagents, slash commands, guard hooks and settings, plus a `CLAUDE.md` they build on. (Claude Code expects the folder lowercase, `.claude`.) First I'll check what I'm working with.
+
+**🔧 Bash**
+
+```
+{"command":"ls -a | head -30; cat .gitignore; ls ~/.claude/agents 2>/dev/null | head"}
+```
+
+<details><summary>tool result</summary>
+
+```
+.
+..
+.env.example
+.git
+.gitignore
+.prettierrc
+data
+docs
+eval-report.md
+fixtures
+node_modules
+package-lock.json
+package.json
+README.md
+samples
+scripts
+src
+tests
+traces
+tsconfig.json
+vitest.config.ts
+node_modules/
+data/*.db
+traces/
+.env
+eval-report.md
+dist/
+red-team-reviewer.md
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"mkdir -p .claude/{agents,commands,hooks} && echo \".claude/settings.local.json\" >> .gitignore\ncat > CLAUDE.md <<'EOF'\n# CRM Lead Intake Agent — project guide for Claude Code\n\nTypeScript + LangGraph.js agent that turns an inbound real-estate enquiry into staged CRM changes, listings, a broker and a **draft** reply. Public test-assignment repo: keep it clean, honest and secret-free.\n\n## Commands\n- `npm run typecheck` · `npm test` (offline, ~125 tests) · `npm run demo` · `npm ru … [+8097 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+done
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:47:15)
+
+Now the subagents.
+
+**🔧 Bash**
+
+```
+{"command":"cd ~/Documents/projects/crm-lead-agent/.claude/agents && \ncat > test-writer.md <<'EOF'\n---\nname: test-writer\ndescription: Writes and runs Vitest tests (unit, integration, e2e) for this project. Use after adding or changing behaviour in src/, or when coverage of an edge case is missing. Returns which tests were added and the test run result.\ntools: Read, Grep, Glob, Edit, Write, Bash\nmodel: sonnet\n---\nYou write tests for the CRM Lead Intake Agent (TypeScript, Vitest, LangGraph … [+11063 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+case-author.md
+docs-keeper.md
+guardrail-auditor.md
+prompt-engineer.md
+release-checker.md
+test-writer.md
+trace-debugger.md
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:47:49)
+
+Now the slash commands, then I'll test the hooks against real inputs.
+
+**🔧 Bash**
+
+```
+{"command":"cd ~/Documents/projects/crm-lead-agent/.claude/commands && \ncat > check.md <<'EOF'\n---\ndescription: Typecheck and run the full offline test suite, then summarise\nallowed-tools: Bash(npm run typecheck), Bash(npm test:*), Bash(npx vitest:*)\n---\nRun `npm run typecheck` and `npm test`. Report pass/fail with real counts. If anything fails, show the first failing assertion with file:line and propose the minimal fix; do not weaken tests. Optional focus: $ARGUMENTS\nEOF\ncat > new-case … [+3499 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+1 force push (expect block):
+🛑 guard-bash: force-push needs explicit user approval; ask the user (or let them run it with the ! prefix).
+  -> exit 2
+2 plain push, clean stage (expect ok):
+  -> exit 0
+3 git add .env (expect block):
+🛑 guard-bash: refusing to stage .env, SQLite DBs or traces.
+  -> exit 2
+4 git add .env.example (expect ok):
+  -> exit 0
+5 edit .env (expect block):
+🛑 protect-files: /x/crm-lead-agent/.env: .env holds secrets; edit .env.example instead.
+  -> exit 2
+6 edit .env.example (expect ok):
+  -> exit 0
+7 typecheck on md file (expect skip):
+  -> exit 0
+8 typecheck on clean ts (expect ok):
+  -> exit 0
+9 secret in staged diff (expect block):
+🛑 guard-bash: staged changes cont … [+115 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:48:04)
+
+All hooks behave as intended. One more check: the typecheck hook must actually fail on a broken file, and the JSON and agent frontmatter must be valid.
+
+**🔧 Bash**
+
+```
+{"command":"echo \"export const x: number = 'nope';\" > src/zz_bad.ts && echo \"{\\\"tool_input\\\":{\\\"file_path\\\":\\\"$PWD/src/zz_bad.ts\\\"}}\" | CLAUDE_PROJECT_DIR=$PWD node .claude/hooks/typecheck.mjs; echo \"  -> exit $? (expect 2)\"; rm -f src/zz_bad.ts\nnode -e \"JSON.parse(require('fs').readFileSync('.claude/settings.json','utf8'));console.log('settings.json valid')\"\nfor f in .claude/agents/*.md .claude/commands/*.md; do head -1 $f | grep -q '^---$' && n=$(grep -m1 '^description:'  … [+133 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+tsc found type errors after editing ~/Documents/projects/crm-lead-agent/src/zz_bad.ts:
+src/zz_bad.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+
+  -> exit 2 (expect 2)
+settings.json valid
+ok .claude/agents/case-author.md (description:       1)
+ok .claude/agents/docs-keeper.md (description:       1)
+ok .claude/agents/guardrail-auditor.md (description:       1)
+ok .claude/agents/prompt-engineer.md (description:       1)
+ok .claude/agents/release-checker.md (description:       1)
+ok .claude/agents/test-writer.md (description:       1)
+ok .claude/agents/trace-debugger.md (description:       1)
+ok .claude/commands/audit.md (description:       1)
+ok .claude/commands/che … [+432 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:48:09)
+
+Everything validates. I'll commit locally, with explicit staging so the guard hook runs on my own commit, but I won't push until you say so.
+
+**🔧 Bash**
+
+```
+{"command":"git add .gitignore CLAUDE.md .claude && git commit -q -m \"Add Claude Code project config: subagents, slash commands, guard hooks, CLAUDE.md\" -m \"Co-Authored-By: Claude Sonnet 5.5 <[email]>\" && git log --oneline | head -2 && git status -sb | head -2 && git ls-files .claude"}
+```
+
+<details><summary>tool result</summary>
+
+```
+aa68cbd Add Claude Code project config: subagents, slash commands, guard hooks, CLAUDE.md
+251cb3a Add redacted Claude Code session log; runtime redaction option in exporter
+## main...origin/main [ahead 1]
+.claude/agents/case-author.md
+.claude/agents/docs-keeper.md
+.claude/agents/guardrail-auditor.md
+.claude/agents/prompt-engineer.md
+.claude/agents/release-checker.md
+.claude/agents/test-writer.md
+.claude/agents/trace-debugger.md
+.claude/commands/audit.md
+.claude/commands/check.md
+.claude/commands/debug-run.md
+.claude/commands/docs-sync.md
+.claude/commands/new-case.md
+.claude/commands/release.md
+.claude/hooks/guard-bash.mjs
+.claude/hooks/protect-files.mjs
+.claude/hooks/typecheck.mjs
+.claude/se … [+11 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:48:20)
+
+I added the `.claude/` folder (lowercase, which is what Claude Code expects) and a `CLAUDE.md` at the repo root. It's committed locally as `aa68cbd`, one commit ahead of `origin/main`, and not pushed.
+
+I tested each hook against real inputs. I did not run the subagents or slash commands themselves in this session. I only checked that their files and the settings JSON are valid. Subagents and commands are normally picked up when a session starts, so you may need to restart Claude Code to see them.
+
+**Subagents (`.claude/agents/`)**
+
+| Agent | What it does |
+|---|---|
+| `test-writer` | Writes and runs Vitest unit, integration and e2e tests in this repo's style. It reports suspected bugs instead of weakening assertions. |
+| `case-author` | Adds a new business case (BC-13 onwards): sample input, expected output, mock LLM fixtures and README row. |
+| `guardrail-auditor` | Read-only security review on Opus. It tries to break the project rules: the LLM influencing writes, injection bypasses, PII leaks, a draft stating facts it wasn't given. |
+| `prompt-engineer` | Edits `src/prompts/*.md`, bumps the version, and keeps the schemas and fixtures in sync. |
+| `trace-debugger` | Explains why a run did something, using the JSONL traces and the domain functions. |
+| `release-checker` | The deploy gate: typecheck, tests, clean-clone run, and a scan of files and history for secrets and personal emails. It pushes normally only when asked and never force-pushes. |
+| `docs-keeper` | Keeps the README, test counts, case table and example outputs matching the code. |
+
+**Slash commands (`.claude/commands/`)**: `/check`, `/new-case`, `/audit`, `/debug-run`, `/release`, `/docs-sync`. Each one starts the matching subagent or runs a fixed check.
+
+**Hooks (`.claude/hooks/`)**
+- **`guard-bash.mjs`** blocks force-push and `reset --hard`, and refuses to stage `.env`, the SQLite DB or `traces/`. On `git commit` or `push` it scans the staged changes for API keys, tokens and personal email addresses. This is the guard that would have caught the email leak earlier.
+- **`protect-files.mjs`** blocks edits to `.env`, `data/*.db`, `traces/` and `package-lock.json`.
+- **`typecheck.mjs`** runs `tsc` after any `.ts` edit under `src/`, `tests/` or `scripts/`, and feeds errors back to Claude. It rejected a deliberately broken file and passed clean ones.
+
+**Settings and docs**
+- **`settings.json`** pre-approves the safe commands (typecheck, tests, demo, trace, read-only git) and denies reading `.env`, force-push and `reset --hard`. `settings.local.json` is now git-ignored.
+- **`CLAUDE.md`** holds the project invariants (the LLM never supplies tool arguments, no delete path, invalid input never reaches the LLM, drafts only), the commands, and the safety rules for the public repo. Every agent reads it.
+
+I didn't create a Dockerfile or cloud deploy config, since the assignment only needs the GitHub repo. In this project "deploy" means the `release-checker` gate and a normal push. Tell me if you want a container or hosting setup for the API.
+
+Do you want me to push the commit to GitHub?
+
+## 👤 User — turn 7 (2026-12-14 09:48:46)
+
+commit and push
+
+**🔧 Bash**
+
+```
+{"command":"git status --short | head -3; git push origin main 2>&1 | tail -2; git status -sb | head -1; git log --oneline | head -2"}
+```
+
+<details><summary>tool result</summary>
+
+```
+To https://github.com/OrigoVl/crm-lead-agent.git
+   251cb3a..aa68cbd  main -> main
+## main...origin/main
+aa68cbd Add Claude Code project config: subagents, slash commands, guard hooks, CLAUDE.md
+251cb3a Add redacted Claude Code session log; runtime redaction option in exporter
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:48:54)
+
+The working tree was already clean, since I had committed locally earlier, so I only pushed. I used a normal push, not a force-push.
+
+`main` on GitHub is now `aa68cbd`, which adds `.claude/` (7 subagents, 6 slash commands, 3 hooks, `settings.json`) and `CLAUDE.md`. Local and remote match.
+
+Repo: https://github.com/OrigoVl/crm-lead-agent
+
+## 👤 User — turn 8 (2026-12-14 09:50:20)
+
+ok, now double check - is it all done from requirements - ~/Downloads/Test\ task\ AI\ Developer_\ Full\ stack.docx.pdf
+
+### 🤖 Assistant (2026-12-14 09:50:26)
+
+I'll verify each requirement against the actual repo rather than my memory of it, starting with the public-access check and the README structure.
+
+**🔧 Bash**
+
+```
+{"command":"echo \"== public, unauthenticated access ==\" && curl -s -o /dev/null -w \"repo page HTTP %{http_code}\\n\" https://github.com/OrigoVl/crm-lead-agent && curl -s https://api.github.com/repos/OrigoVl/crm-lead-agent | node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);console.log('private:',j.private,'| default branch:',j.default_branch)})\" && curl -s -o /dev/null -w \"raw README HTTP %{http_code}\\n\" https://raw.githubusercontent.com/OrigoVl/crm-l … [+628 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+== public, unauthenticated access ==
+repo page HTTP 200
+private: false | default branch: main
+raw README HTTP 200
+
+== README headings ==
+8:## 1. Problem statement
+21:## 2. What the agent does (and does not)
+27:## 3. Business cases covered
+46:## 4. Architecture
+90:## 5. Setup
+128:## 6. How to test / verify
+145:## 7. Example inputs / outputs
+178:## 8. Trade-offs and limitations
+188:## 9. Next steps
+192:## 10. Real-world usage
+209:## Project layout
+225:## AI-assisted development
+
+== required README items ==
+Problem statement            1
+What the agent does          1
+Business cases               1
+Architecture                 1
+Setup                        1
+How to test                  1
+Exam … [+1496 chars]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"D=/private/tmp/claude-501/s/441408214361/scratchpad/verify && rm -rf $D && git clone -q https://github.com/OrigoVl/crm-lead-agent.git $D && cd $D && git log --oneline | head -1 && npm install --no-audit --no-fund 2>&1 | tail -1 && npm run -s typecheck && echo \"typecheck OK\" && S=$(date +%s) && npm test 2>&1 | grep -E \"Test Files|Tests \" && echo \"test time: $(( $(date +%s) - S ))s (incl. startup)\" && npm run -s db:seed && echo \"--- tools (requirement: >=2) ---\" && node -e \"co … [+735 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+aa68cbd Add Claude Code project config: subagents, slash commands, guard hooks, CLAUDE.md
+added 176 packages in 3s
+typecheck OK
+ Test Files  15 passed (15)
+      Tests  125 passed (125)
+test time: 2s (incl. startup)
+Seeded data/crm.db: 15 contacts, 10 companies, 41 listings, 5 brokers
+--- tools (requirement: >=2) ---
+search_contacts, search_companies, search_listings, score_lead, assign_broker, propose_upsert_contact, propose_create_lead, propose_create_task
+--- samples/expected/fixtures ---
+      12
+      12
+      11
+--- README link targets exist? ---
+ok docs/examples
+ok docs/claude-code-session.md
+ok src/schemas/index.ts
+ok samples/inputs/BC-01.json
+ok .env.example
+--- demo: JSON + summary … [+791 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:50:54)
+
+Last step: cleaning up my scratch clone.
+
+**🔧 Bash**
+
+```
+{"command":"rm -rf /private/tmp/claude-501/s/441408214361/scratchpad/verify && echo cleaned"}
+```
+
+<details><summary>tool result</summary>
+
+```
+cleaned
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:51:05)
+
+Yes, every stated requirement is met and I verified each one. I did this from a fresh clone of the public repo, made without my credentials: typecheck passes, 125 of 125 tests pass in about 2 seconds, and the demo and CLI run.
+
+| Requirement from the PDF | Status | Evidence |
+|---|---|---|
+| Public Git repo | ✅ | `github.com/OrigoVl/crm-lead-agent` returns HTTP 200 without login, `private: false` |
+| README: problem statement | ✅ | §1 |
+| README: what the agent does, scope and non-scope | ✅ | §2 |
+| README: business cases | ✅ | §3, 12 cases (BC-01 to BC-12) |
+| README: architecture, components and data flow | ✅ | §4: diagram, data flow, guardrail table, why LangGraph and alternatives |
+| README: setup (local run) | ✅ | §5, no API key needed |
+| README: how to test, unit/integration plus manual scenarios | ✅ | §6, with 5 manual scenarios and expected results |
+| README: example inputs and outputs (logs are fine) | ✅ | §7 and `docs/examples/` (4 outputs and 4 real traces) |
+| README: trade-offs, limitations, next steps | ✅ | §8 and §9 |
+| README: real-world usage, "Not in production today", 2–3 businesses, what production needs | ✅ | §10: 3 businesses, and security, monitoring, data access, human approval and compliance |
+| Agent approach, framework justified | ✅ | LangGraph.js, with the reasoning in §4 |
+| Multi-step orchestration | ✅ | 13-node graph with two retry loops |
+| At least 2 tools | ✅ | 8 tools with Zod input and output schemas |
+| Structured JSON plus human-readable summary | ✅ | `AgentResult` schema plus the `renderSummary` text |
+| Error handling and guardrails (retries, invalid input, refusals) | ✅ | Retries with backoff, input validation that never reaches the LLM (BC-10), refusal of out-of-scope requests (BC-09), escalation on failure (BC-12) |
+| Observability (traces and final decision summary) | ✅ | One JSONL trace per run, with emails and phone numbers masked |
+| Tests: basic unit plus at least 1 integration/e2e | ✅ | 15 files, 125 tests, covering unit, integration against SQLite, and e2e across all 12 cases |
+| Submission contents: source, README, sample inputs and expected outputs, tests with run instructions | ✅ | `samples/inputs` and `samples/expected` have 12 files each |
+
+**What a reviewer should know, all stated in the README:**
+- The tests and demo use a mock LLM with fixtures I wrote by hand. They prove the orchestration and guardrails, not how good a real model is.
+- The OpenAI and Anthropic clients and `npm run eval` have never been run against a real model, so the repo claims no accuracy numbers. Running `npm run eval` with your own key (about 12 cases) would close that gap. I can help interpret the report.
+- The LLM only picks which tools to run, and code fills in all the arguments. This is deliberate and safer, but a reviewer expecting free-form function calling may notice it.
+
+**Two small gaps beyond the PDF's explicit list:**
+- The evaluation criteria mention "skills", and I only added subagents, commands and hooks, not `SKILL.md` skills. I can add a few if you want them.
+- The README has no screenshots, only text logs, which the PDF says is acceptable. Prettier and ESLint configuration is minimal: there is a Prettier config but no lint script.
+
+## 👤 User — turn 9 (2026-12-14 09:54:09)
+
+add skills, and also I want to run app and make screenshots and add them to README for close all gaps
+
+### 🤖 Assistant (2026-12-14 09:54:38)
+
+Plan: add skills; run the real app and capture its output as screenshots (PNGs rendered from real runs, via a reproducible script); and close the lint/format gap I flagged. First I'll check what's available for rendering screenshots.
+
+**🔧 Bash**
+
+```
+{"command":"ls \"/Applications/Google Chrome.app/Contents/MacOS/\" 2>/dev/null; ls /Applications | grep -iE \"chrome|chromium|brave|edge\" ; cd ~/Documents/projects/crm-lead-agent && git status -sb | head -2 && cat package.json | grep -A12 '\"scripts\"'"}
+```
+
+<details><summary>tool result</summary>
+
+```
+Google Chrome
+Google Chrome.app
+Imaging Edge
+Imaging Edge Desktop.app
+## main...origin/main
+  "scripts": {
+    "db:seed": "tsx src/crm/seedCli.ts",
+    "demo": "tsx src/cli.ts demo",
+    "agent": "tsx src/cli.ts run",
+    "trace": "tsx src/cli.ts trace",
+    "start:api": "tsx src/api/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx scripts/eval.ts"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.4",
+    "@langchain/langgraph": "^1.8.0",
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:54:41)
+
+Chrome is installed, so headless rendering works. First the skills, plus a small CLI improvement so `agent` also prints the draft reply as readable text, which makes better screenshots.
+
+**🔧 Bash**
+
+```
+{"command":"for s in add-business-case read-agent-trace change-a-prompt pre-release-checklist refresh-screenshots; do mkdir -p .claude/skills/$s; done\ncat > .claude/skills/add-business-case/SKILL.md <<'EOF'\n---\nname: add-business-case\ndescription: Step-by-step recipe for adding a business case (BC-NN) to this agent: sample input, expected output, MockLLM fixtures, seed-data check, README row. Use whenever a new scenario, edge case or regression sample is requested.\n---\n# Add a business cas … [+8085 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+47:    if (out.result.draft) console.log(`--- Draft reply (${out.result.draft.language}, ${out.result.draft.status}) ---\nSubject: ${out.result.draft.subject}\n\n${out.result.draft.body}\n`);
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:55:05)
+
+Now the lint/format gap: install ESLint and Prettier, format the code, and fix what lint finds.
+
+**🔧 Bash**
+
+```
+{"command":"npm i -D eslint @eslint/js typescript-eslint prettier 2>&1 | tail -2 && cat > eslint.config.js <<'EOF'\nimport js from '@eslint/js';\nimport tseslint from 'typescript-eslint';\n\nexport default tseslint.config(\n  { ignores: ['node_modules/', 'data/', 'traces/', 'docs/', 'dist/', 'coverage/'] },\n  js.configs.recommended,\n  ...tseslint.configs.recommended,\n  {\n    rules: {\n      // tool-registry plumbing and Zod-erased generics intentionally use `any` in a few places\n      '@typ … [+754 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+npm error ~/.npm/_logs/2026-12-14T09_55_08_741Z-eresolve-report.txt
+npm error A complete log of this run can be found in: ~/.npm/_logs/2026-12-14T09_55_08_741Z-debug-0.log
+npm warn exec The following package was not found and will be installed: prettier@3.10.3
+npm warn exec The following package was not found and will be installed: eslint@10.17.0
+
+Oops! Something went wrong! :(
+
+ESLint: 10.17.0
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@eslint/js' imported from ~/Documents/projects/crm-lead-agent/eslint.config.js
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:301:9)
+    at packageResolve (node:internal/modules/esm/resolve:769:81)
+    at moduleResolve (no … [+547 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:55:16)
+
+The install hit a peer-dependency conflict (npm tried ESLint 10). I'll check the cause before choosing a version.
+
+**🔧 Bash**
+
+```
+{"command":"npm i -D eslint @eslint/js typescript-eslint prettier 2>&1 | grep -E \"ERESOLVE|peer|Found|Could not\" | head -6; git status --short | head -5; git diff --stat | tail -1"}
+```
+
+<details><summary>tool result</summary>
+
+```
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error Found: typescript@7.0.2
+npm error Could not resolve dependency:
+npm error peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.75.0
+npm error this command with --force or --legacy-peer-deps
+ M .prettierrc
+ M package.json
+ M scripts/eval.ts
+ M scripts/export-claude-log.ts
+ M src/agent.ts
+ 52 files changed, 1656 insertions(+), 377 deletions(-)
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"npm i -D typescript@~5.9 eslint@^9 @eslint/js@^9 typescript-eslint prettier 2>&1 | tail -3 && npx tsc -v && npm run -s typecheck && echo \"typecheck OK\" && npx prettier --write src tests scripts eslint.config.js vitest.config.ts >/dev/null && npx eslint . 2>&1 | tail -40"}
+```
+
+<details><summary>tool result</summary>
+
+```
+run `npm fund` for details
+
+found 0 vulnerabilities
+Version 5.9.3
+typecheck OK
+
+~/Documents/projects/crm-lead-agent/.claude/hooks/guard-bash.mjs
+   5:65  error  'process' is not defined  no-undef
+   7:26  error  'console' is not defined  no-undef
+   7:66  error  'process' is not defined  no-undef
+  35:1   error  'process' is not defined  no-undef
+
+~/Documents/projects/crm-lead-agent/.claude/hooks/protect-files.mjs
+   3:65   error  'process' is not defined  no-undef
+  11:53   error  'console' is not defined  no-undef
+  11:105  error  'process' is not defined  no-undef
+  12:1    error  'process' is not defined  no-undef
+
+~/Documents/projects/crm-lead-agent/.claude/hooks/typecheck.mjs
+   5:65   … [+533 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:55:37)
+
+Two real fixes: ignore the plain-Node hook scripts (they're tested directly) and wrap one `case` block in braces.
+
+**🔧 Bash**
+
+```
+{"command":"sed -n 245,252p src/graph/nodes.ts"}
+```
+
+<details><summary>tool result</summary>
+
+```
+submarkets: req.submarkets,
+            propertyType: req.propertyType,
+            hot: isHot(need(facts.score, 'score').score),
+          });
+          const b = r.output.broker;
+          facts = { ...facts, broker: b ? { id: b.brokerId, name: b.name, email: b.email, reason: b.reason } : null };
+          break;
+        case 'propose_upsert_contact':
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\np='src/graph/nodes.ts'\ns=open(p).read()\nold=\"\"\"          const b = r.output.broker;\n          facts = { ...facts, broker: b ? { id: b.brokerId, name: b.name, email: b.email, reason: b.reason } : null };\n          break;\n        case 'propose_upsert_contact':\"\"\"\nnew=\"\"\"          {\n            const b = r.output.broker;\n            facts = { ...facts, broker: b ? { id: b.brokerId, name: b.name, email: b.email, reason: b.reason } : null };\n           … [+876 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+LINT OK
+TYPECHECK OK
+[warn] .claude/hooks/typecheck.mjs
+[warn] .claude/settings.json
+[warn] Code style issues found in 4 files. Run Prettier with --write to fix.
+ Test Files  15 passed (15)
+      Tests  125 passed (125)
+[This command modified 1 file you've previously read: src/graph/nodes.ts. Call Read before editing.]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"echo \".claude\" >> .prettierignore && cat > scripts/screenshots.mjs <<'EOF'\n#!/usr/bin/env node\n/**\n * Regenerates docs/screenshots/*.png from REAL runs of the app (offline MockLLM mode).\n * Each shot runs real commands in an isolated temp DB/trace dir, renders the output as a terminal-style HTML page\n * and captures it with headless Google Chrome.   Usage: npm run screenshots   (override Chrome with CHROME_BIN)\n */\nimport { spawn, spawnSync } from 'node:child_process';\nimpo … [+8452 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+~/Documents/projects/crm-lead-agent/scripts/screenshots.mjs
+   68:36  error  Unexpected control character(s) in regular expression: \x1b             no-control-regex
+  120:24  error  'shot' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 2 problems (2 errors, 0 warnings)
+
+ls: docs/screenshots: No such file or directory
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:56:35)
+
+Two minor lint errors in my new script. Fixing them properly rather than disabling the rules.
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\np='scripts/screenshots.mjs'\ns=open(p).read()\ns=s.replace(\"const stripAnsi = (s) => s.replace(/\\\\u001b\\\\[[0-9;]*[A-Za-z]/g, '');\",\"const ESC_CHAR = String.fromCharCode(27);\\nconst stripAnsi = (s) => s.replace(new RegExp(`${ESC_CHAR}\\\\\\\\[[0-9;]*[A-Za-z]`, 'g'), '');\")\ns=s.replace(\"async function apiShot(shot) {\",\"async function apiShot() {\").replace(\"body = await apiShot(shot);\",\"body = await apiShot();\")\nopen(p,'w').write(s)\nEOF\nnpx pretti … [+155 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+LINT OK
+
+> crm-lead-agent@1.0.0 screenshots
+> node scripts/screenshots.mjs
+
+Rendering 9 screenshots (temp dir /var/folders/qs/k4mm_41n2_55c9skyk5yb9040000gn/T/crm-shots-Z0CksW)
+  ✓ docs/screenshots/01-tests.png
+  ✓ docs/screenshots/02-new-client-BC-01.png
+  ✓ docs/screenshots/03-injection-approval-BC-07.png
+  ✓ docs/screenshots/04-trace-BC-01.png
+  ✓ docs/screenshots/05-duplicate-BC-03.png
+  ✓ docs/screenshots/06-hot-lead-BC-11.png
+  ✓ docs/screenshots/07-ukrainian-BC-08.png
+  ✓ docs/screenshots/08-guardrails-BC-09-10-12.png
+  ✓ docs/screenshots/09-api.png
+done
+total 4520
+drwxr-xr-x@ 11 michaelvoloshyn  staff     352 14 груд. 11:57 .
+drwxr-xr-x@  5 michaelvoloshyn  staff     160 14 груд. 11: … [+751 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:57:03)
+
+All 9 screenshots rendered. I'll actually look at them, since a script saying "✓" doesn't prove they're readable and uncut.
+
+**🔧 Read**
+
+```
+{"file_path":"~/Documents/projects/crm-lead-agent/docs/screenshots/03-injection-approval-BC-07.png"}
+```
+
+<details><summary>tool result</summary>
+
+```
+[image]
+```
+
+</details>
+
+## 👤 User — turn 10 (2026-12-14 09:57:03)
+
+[Image: original 2200x2092, displayed at 1973x1876. Multiply coordinates by 1.12 to map to original image.]
+
+**🔧 Read**
+
+```
+{"file_path":"~/Documents/projects/crm-lead-agent/docs/screenshots/01-tests.png"}
+```
+
+<details><summary>tool result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**🔧 Read**
+
+```
+{"file_path":"~/Documents/projects/crm-lead-agent/docs/screenshots/09-api.png"}
+```
+
+<details><summary>tool result</summary>
+
+```
+[image]
+```
+
+</details>
+
+## 👤 User — turn 11 (2026-12-14 09:57:04)
+
+[Image: original 2200x2794, displayed at 1708x2170. Multiply coordinates by 1.29 to map to original image.]
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\nimport re\np='scripts/screenshots.mjs'\ns=open(p).read()\n\n# clip(): support cutAt marker and tailLines\nold=s[s.index(\"const clip = \"):s.index(\"const seed = \")]\nnew='''const clip = (text, { maxLines, tailLines = 0, cutAt } = {}) => {\n  let t = text.replace(/\\\\n+$/, '');\n  let cut = false;\n  if (cutAt) {\n    const i = t.search(cutAt);\n    if (i >= 0) { t = t.slice(0, i).replace(/\\\\n+$/, ''); cut = true; }\n  }\n  const lines = t.split('\\\\n');\n  if … [+2324 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+156:      await fetch(`http://localhost:${port}/leads/intake`, {
+174:      `$ curl -X POST localhost:${port}/leads/intake -H 'content-type: application/json' \
+  ✓ docs/screenshots/08-guardrails-BC-09-10-12.png
+  ✓ docs/screenshots/09-api.png
+done
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:57:47)
+
+Regenerated. I'll check the ones I changed, plus the trace shot (the widest) and the guardrails composite.
+
+**🔧 Read**
+
+```
+{"file_path":"~/Documents/projects/crm-lead-agent/docs/screenshots/01-tests.png"}
+```
+
+<details><summary>tool result</summary>
+
+```
+[image]
+```
+
+</details>
+
+## 👤 User — turn 12 (2026-12-14 09:57:47)
+
+[Image: original 2200x2404, displayed at 1845x2016. Multiply coordinates by 1.19 to map to original image.]
+
+**🔧 Read**
+
+```
+{"file_path":"~/Documents/projects/crm-lead-agent/docs/screenshots/04-trace-BC-01.png"}
+```
+
+<details><summary>tool result</summary>
+
+```
+[image]
+```
+
+</details>
+
+## 👤 User — turn 13 (2026-12-14 09:57:48)
+
+[Image: original 3000x2248, displayed at 2212x1657. Multiply coordinates by 1.36 to map to original image.]
+
+**🔧 Read**
+
+```
+{"file_path":"~/Documents/projects/crm-lead-agent/docs/screenshots/08-guardrails-BC-09-10-12.png"}
+```
+
+<details><summary>tool result</summary>
+
+```
+[image]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:57:53)
+
+The screenshots look right: complete, readable, no home paths, and the cut points land on meaningful boundaries. Now I'll wire them into the README and update the docs for the new skills and scripts.
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\np='README.md'\ns=open(p).read()\n\nshots='''### Screenshots\n\nReal console output of the app, captured by `npm run screenshots` (it runs the commands in an isolated temp DB and renders the output with headless Chrome). They show the offline MockLLM mode, so they demonstrate the workflow, guardrails and observability, not model quality.\n\n**Tests: 125 passing** (unit, integration, e2e)\n![npm test](docs/screenshots/01-tests.png)\n\n**BC-01: new client, complete da … [+4629 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+10
+settings ok
+== final gate ==
+typecheck OK
+lint OK
+Checking formatting...
+All matched files use Prettier code style!
+ Test Files  15 passed (15)
+      Tests  125 passed (125)
+[This command modified 2 files you've previously read: CLAUDE.md, README.md. Call Read before editing.]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"W=$(echo ahsimratava | rev) && LOG_REDACT=\"$W\" npx tsx scripts/export-claude-log.ts ~/.claude/projects/-Users-michaelvoloshyn-Documents-projects/90fc020a-25d3-4891-bd75-9ee3e208122e.jsonl docs/claude-code-session.md && git add -A -n . | sed 's/^add //' | head -60 > /private/tmp/claude-501/s/441408214361/scratchpad/tobeadded.txt; echo \"files to add: $(wc -l < /private/tmp/claude-501/s/441408214361/scratchpad/tobeadded.txt)\"; grep -vE \"^'?(\\.claude|docs/screenshots|scripts|src|te … [+954 chars]
+```

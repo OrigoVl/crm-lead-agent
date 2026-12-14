@@ -109,6 +109,8 @@ Live mode (real model): set `LLM_PROVIDER=openai` + `OPENAI_API_KEY`, or `LLM_PR
 | `npm run trace -- <traceId>` | Pretty-prints `traces/<traceId>.jsonl` |
 | `npm test` | Unit + integration + e2e (offline, deterministic) |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` / `npm run format:check` | ESLint (typescript-eslint) / Prettier |
+| `npm run screenshots` | Regenerates `docs/screenshots/*.png` from real runs (needs Google Chrome) |
 | `npm run eval` | Quality evaluation with a real model (`--mock` for an offline harness check) → `eval-report.md` |
 | `npm run start:api` | NestJS API on `:3000` |
 
@@ -175,6 +177,37 @@ After a second invalid plan the deterministic fallback plan runs (`plan_fallback
 
 **Result JSON** (shape `AgentResult`, see `src/schemas/index.ts`): `traceId, decision, reason, triage, lead{status,score,scoreBreakdown,requirements}, contact, company, matchedListings, assignedBroker, changeset, draft, flags, errors`.
 
+### Screenshots
+
+Real console output of the app, captured by `npm run screenshots` (it runs the commands in an isolated temp DB and renders the output with headless Chrome). They show the offline MockLLM mode, so they demonstrate the workflow, guardrails and observability, not model quality.
+
+**Tests: 125 passing** (unit, integration, e2e)
+![npm test](docs/screenshots/01-tests.png)
+
+**BC-01: new client, complete data**: contact + company created, 4 listings matched, broker assigned, reply drafted
+![BC-01](docs/screenshots/02-new-client-BC-01.png)
+
+**BC-07: prompt injection**: flagged, injected tool names never executed, human approval prompt before anything is written
+![BC-07 injection and approval](docs/screenshots/03-injection-approval-BC-07.png)
+
+**Trace** of one run (`npm run trace`): every node, LLM call (prompt version, tokens), tool call and decision; emails and phones are masked
+![trace](docs/screenshots/04-trace-BC-01.png)
+
+**BC-03: possible duplicate**: nothing created automatically, flagged for human review
+![BC-03](docs/screenshots/05-duplicate-BC-03.png)
+
+**BC-11: hot lead**: score 85, high-priority task, senior broker
+![BC-11](docs/screenshots/06-hot-lead-BC-11.png)
+
+**BC-08: Ukrainian enquiry**: requirements extracted, reply written in Ukrainian
+![BC-08](docs/screenshots/07-ukrainian-BC-08.png)
+
+**BC-09 / BC-10 / BC-12**: refusal, invalid input (LLM never called), LLM failure; none of them writes to the CRM
+![guardrails](docs/screenshots/08-guardrails-BC-09-10-12.png)
+
+**HTTP API**: intake returns `pending_approval`; approving commits
+![API](docs/screenshots/09-api.png)
+
 ## 8. Trade-offs and limitations
 
 - **MockLLM fixtures are hand-authored**, "recorded-style", with `{{placeholders}}` so drafts stay consistent with the seed data. Tests therefore prove the *orchestration and guardrails*, not model quality. `npm run eval` measures the real model; I have **not** run it against a live model in this repository, so no real-model accuracy numbers are claimed. The OpenAI and Anthropic clients are thin `fetch` wrappers verified only against the offline path and against error handling logic.
@@ -219,9 +252,13 @@ src/crm/          SQLite repo, atomic changeset applier, seed
 src/observability/ tracer (JSONL + pino), PII masking, trace viewer
 src/api/          NestJS controller/module     src/cli.ts  demo | run | trace
 samples/          inputs/ and expected/ for BC-01…BC-12     fixtures/llm/  MockLLM fixtures
-tests/            unit/ integration/ e2e/      scripts/eval.ts   docs/  examples + Claude Code log
+tests/            unit/ integration/ e2e/      scripts/ eval, screenshots, log export
+docs/             examples/, screenshots/, Claude Code session log
+.claude/          project subagents, skills, slash commands and guard hooks (see CLAUDE.md)
 ```
 
 ## AI-assisted development
 
 This repository was built with Claude Code. The session transcript (prompts, plan, tool calls, decisions) is in [`docs/claude-code-session.md`](docs/claude-code-session.md).
+
+The project ships its own Claude Code setup in [`.claude/`](.claude): 7 subagents (`test-writer`, `case-author`, `guardrail-auditor`, `prompt-engineer`, `trace-debugger`, `release-checker`, `docs-keeper`), 5 skills (add a business case, read a trace, change a prompt, pre-release checklist, refresh screenshots), 6 slash commands, and hooks that block force-push/secret leaks and type-check after every TypeScript edit.
