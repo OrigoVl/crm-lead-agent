@@ -11,8 +11,10 @@ const [src, out = 'docs/claude-code-session.md'] = process.argv.slice(2);
 if (!src) { console.error('usage: export-claude-log <session.jsonl> [out.md]'); process.exit(1); }
 
 const home = os.homedir();
+// extra words to redact, supplied at runtime so they never appear in the source: LOG_REDACT=word1,word2
+const extra = (process.env.LOG_REDACT ?? '').split(',').map((w) => w.trim()).filter(Boolean);
 export function sanitize(s: string): string {
-  return s
+  return extra.reduce((acc, w) => acc.split(w).join('[redacted]'), s)
     .split(home).join('~')
     .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
     .replace(/\b(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9_*]{10,}|xox[abp]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,}|Bearer\s+[A-Za-z0-9._-]{16,})/g, '[REDACTED_TOKEN]')

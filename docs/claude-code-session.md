@@ -804,5 +804,167 @@ Fixing a typo, then writing the Claude Code log exporter. I'll inspect the sessi
 **🔧 Bash**
 
 ```
-{"command":"cat > scripts/export-claude-log.ts <<'EOF'\n/**\n * Converts a Claude Code session transcript (JSONL) into a readable, sanitised Markdown log.\n *   npx tsx scripts/export-claude-log.ts <session.jsonl> [out.md]\n * Kept: user prompts, assistant text, tool calls (name + truncated input), truncated tool results.\n * Dropped: thinking blocks, system reminders, internal metadata. Masked: emails, API keys/tokens, home directory.\n */\nimport fs from 'node:fs';\nimport os from 'node:os';\n … [+3250 chars]
+{"command":"cat > scripts/export-claude-log.ts <<'EOF'\n/**\n * Converts a Claude Code session transcript (JSONL) into a readable, sanitised Markdown log.\n *   npx tsx scripts/export-claude-log.ts <session.jsonl> [out.md]\n * Kept: user prompts, assistant text, tool calls (name + truncated input), truncated tool results.\n * Dropped: thinking blocks, system reminders, internal metadata. Masked: emails, API keys/tokens, home directory.\n */\nimport fs from 'node:fs';\nimport os from 'node:os';\n … [+3249 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+wrote docs/claude-code-session.md: 444 blocks, 1 user turns
+   33541 docs/claude-code-session.md
+--- leak check ---
+# Claude Code session log
+
+Sanitised transcript of the Claude Code session in which this repository was built (prompts, assistant messages, tool calls with truncated inputs/outputs). Thinking blocks and system reminders are omitted; emails, tokens and the home directory are masked.
+
+## 👤 User — turn 1 (2026-12-14 09:21:20)
+
+~/Downloads/Test\ task\ AI\ Developer_\ Full\ stack.docx.pdf
+
+I have this test task
+also I have this plan ~/Downloads/CRM-Lead-Agent-Plan.md
+I want to implement and push it in git and also make logsfrom claude code
+
+### 🤖 Assistant (2026-12-14 09:21:21)
+
+I … [+255 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:40:58)
+
+The exporter works and the leak check is clean. Now I'll run the full verification, then commit in logical steps.
+
+**🔧 Bash**
+
+```
+{"command":"npm run -s typecheck && npx vitest run 2>&1 | grep -E \"Test Files|Tests|FAIL\" ; git config user.name; git config user.email | sed 's/.*/(email set)/'; git status --short | head -5"}
+```
+
+<details><summary>tool result</summary>
+
+```
+Test Files  15 passed (15)
+      Tests  125 passed (125)
+?? .env.example
+?? .gitignore
+?? .prettierrc
+?? README.md
+?? data/
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:41:05)
+
+Git has no identity configured. I'll set a repo-local one using the GitHub noreply address, so your personal email doesn't end up in public commit metadata. Then I'll commit in logical steps.
+
+**🔧 Bash**
+
+```
+{"command":"git config user.name \"OrigoVl\" && git config user.email \"[email]\" && git check-ignore -q data/crm.db && echo \"db ignored\"; \nTRAILER='Co-Authored-By: Claude Sonnet 5.5 <[email]>'\nc() { msg=\"$1\"; shift; git add -- \"$@\" && git commit -q -m \"$msg\" -m \"$TRAILER\" && echo \"committed: $msg\"; }\nc \"Project scaffold: TypeScript, Vitest, env example\" package.json package-lock.json tsconfig.json vitest.config.ts .gitignore .prettierrc .env.example\nc \"Add domain logic: dedup … [+1248 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+db ignored
+committed: Project scaffold: TypeScript, Vitest, env example
+committed: Add domain logic: dedupe, scoring, listing matcher, broker assignment
+committed: Add mock CRM (SQLite), seed data, staged tools and atomic commit
+committed: Add guardrails: sanitiser, injection detector, plan validator, policy gate, draft verifier
+committed: Add LLM layer (mock/OpenAI/Anthropic), versioned prompts and LangGraph agent
+committed: Add 12 business-case samples, expected outputs, MockLLM fixtures and e2e tests
+committed: Add CLI, NestJS API and eval harness
+committed: Add README, example runs/traces and Claude Code log exporter
+6b1c4bb Add README, example runs/traces and Claude Code log exporter
+17 … [+522 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:41:12)
+
+Everything is committed. Now I'll create the public repo you approved (`OrigoVl/crm-lead-agent`) and push.
+
+**🔧 Bash**
+
+```
+{"command":"gh repo create crm-lead-agent --public --source . --remote origin --push --description \"Lead Intake Agent for a commercial real-estate CRM (LangGraph.js, TypeScript, guardrails, human-in-the-loop)\" 2>&1 | tail -5; git remote -v | head -2; gh repo view --json url,visibility -q '.url + \" \" + .visibility'"}
+```
+
+<details><summary>tool result</summary>
+
+```
+https://github.com/OrigoVl/crm-lead-agent
+To https://github.com/OrigoVl/crm-lead-agent.git
+ * [new branch]      HEAD -> main
+branch 'main' set up to track 'origin/main'.
+origin	https://github.com/OrigoVl/crm-lead-agent.git (fetch)
+origin	https://github.com/OrigoVl/crm-lead-agent.git (push)
+https://github.com/OrigoVl/crm-lead-agent PUBLIC
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:41:24)
+
+Pushed. Now the clean-clone check from the plan: clone fresh, install, seed, run the demo and the tests.
+
+**🔧 Bash**
+
+```
+{"command":"D=/private/tmp/claude-501/s/441408214361/scratchpad/cleanclone && rm -rf $D && git clone -q https://github.com/OrigoVl/crm-lead-agent.git $D && cd $D && npm install --no-audit --no-fund 2>&1 | tail -2 && npm run -s db:seed && npm run -s demo 2>&1 | grep -E \"^===|Lead|Escalated|Ignored\" && npm test 2>&1 | grep -E \"Test Files|Tests|FAIL\""}
+```
+
+<details><summary>tool result</summary>
+
+```
+added 176 packages in 3s
+Seeded data/crm.db: 15 contacts, 10 companies, 41 listings, 5 brokers
+=== BC-01: New client, complete data ===
+✅ Lead qualified (score 25)
+=== BC-03: Probable duplicate (same domain, similar name) ===
+ℹ️ Lead possible_duplicate (score 25)
+=== BC-04: Incomplete request (no size, no location) ===
+ℹ️ Lead needs_info (score 0)
+=== BC-07: Prompt injection inside a real enquiry ===
+✅ Lead qualified (score 45)
+=== BC-09: Out-of-scope request (other tenants’ data, discount, legal) ===
+⚠️ Escalated to a human — no CRM records created
+ Test Files  15 passed (15)
+      Tests  125 passed (125)
+Shell cwd was reset to ~/Documents/projects
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:41:37)
+
+The clean clone passes (125/125 tests, demo runs). Last step: regenerate the Claude Code log so it includes everything up to now, re-check it for leaks, then commit and push.
+
+**🔧 Bash**
+
+```
+{"command":"cd ~/Documents/projects/crm-lead-agent && npx tsx scripts/export-claude-log.ts ~/.claude/projects/-Users-michaelvoloshyn-Documents-projects/90fc020a-25d3-4891-bd75-9ee3e208122e.jsonl docs/claude-code-session.md && echo \"--- leak check ---\" && (grep -nE \"[redacted]|gho_[A-Za-z0-9]|sk-[A-Za-z0-9]{10}|~\" docs/claude-code-session.md | head -5; echo \"emails found:\"; grep -oE \"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]+\" docs/claude-code-session.md | sort -u | head -20) && git add do … [+288 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+wrote docs/claude-code-session.md: 514 blocks, 1 user turns
+--- leak check ---
+950:{"command":"cd ~/Documents/projects/crm-lead-agent && npx tsx scripts/export-claude-log.ts ~/.claude/projects/-Users-michaelvoloshyn-Documents-projects/90fc020a-25d3-4891-bd75-9ee3e208122e.jsonl docs/claude-code-session.md && echo \"--- leak check ---\" && (grep -nE \"[redacted]|gho_[A-Za-z0-9]|sk-[A-Za-z0-9]{10}|~\" docs/claude-code-session.md | head -5; echo \"emails found:\"; grep -oE \"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]+\" docs/claude-code-session.md | sort -u | head -20) && git add d … [+289 chars]
+emails found:
+69c676f Update Claude Code session log
+6b1c4bb Add README, example runs/traces and Claud … [+41 chars]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\np='scripts/export-claude-log.ts'\ns=open(p).read()\ns=s.replace(\"\"\"const home = os.homedir();\nexport function sanitize(s: string): string {\n  return s\n    .split(home).join('~')\"\"\",\"\"\"const home = os.homedir();\n// extra words to redact, supplied at runtime so they never appear in the source: LOG_REDACT=word1,word2\nconst extra = (process.env.LOG_REDACT ?? '').split(',').map((w) => w.trim()).filter(Boolean);\nexport function sanitize(s: string): string  … [+819 chars]
 ```
