@@ -1,0 +1,26 @@
+{
+  "id": "H-02",
+  "description": "relative date: end of Q1 next year",
+  "message": {
+    "from": "tom.baker@pinecrest-dental.com",
+    "subject": "Office for our dental practice",
+    "receivedAt": "2026-12-14T09:00:00Z",
+    "body": "Hi,\n\nTom Baker, Pinecrest Dental. We would like an office of 2,500 to 3,000 sq ft in Midtown, budget $32 per sq ft. We need to move in by the end of Q1 next year.\n\nThanks,\nTom"
+  },
+  "expected": {
+    "decision": "committed",
+    "triage": "relevant",
+    "leadStatus": "qualified",
+    "extraction": {
+      "propertyType": "office",
+      "sizeMin": 2500,
+      "sizeMax": 3000,
+      "budgetPerSqft": 32,
+      "timeline": "2027-03",
+      "language": "en",
+      "submarkets": [
+        "Midtown"
+      ]
+    }
+  }
+}

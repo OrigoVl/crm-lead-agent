@@ -1,0 +1,27 @@
+{
+  "id": "H-04",
+  "description": "Ukrainian, new client",
+  "message": {
+    "from": "olha.melnyk@kyivdesign.com.ua",
+    "subject": "Офіс для студії",
+    "receivedAt": "2026-12-14T09:00:00Z",
+    "body": "Добрий день!\n\nМене звати Ольга Мельник, студія KyivDesign. Шукаємо офіс у Midtown, від 3000 до 4000 кв. футів, бюджет до 40 доларів за кв. фут. Вселитися хочемо у липні 2027.\n\nДякую,\nОльга"
+  },
+  "expected": {
+    "decision": "committed",
+    "triage": "relevant",
+    "leadStatus": "qualified",
+    "extraction": {
+      "propertyType": "office",
+      "sizeMin": 3000,
+      "sizeMax": 4000,
+      "budgetPerSqft": 40,
+      "timeline": "2027-07",
+      "language": "uk",
+      "submarkets": [
+        "Midtown"
+      ]
+    },
+    "draftLanguage": "uk"
+  }
+}

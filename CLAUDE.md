@@ -3,8 +3,8 @@
 TypeScript + LangGraph.js agent that turns an inbound real-estate enquiry into staged CRM changes, listings, a broker and a **draft** reply. Public test-assignment repo: keep it clean, honest and secret-free.
 
 ## Commands
-- `npm run typecheck` · `npm run lint` · `npm test` (offline, ~129 tests) · `npm run screenshots` · `npm run demo` · `npm run eval -- --mock`
-- `npm run agent -- samples/inputs/BC-01.json --auto-approve` · `npm run trace -- <traceId>` · `npm run start:api`
+- `npm run typecheck` · `npm run lint` · `npm test` (offline, ~142 tests) · `npm run screenshots` · `npm run screenshots:ui` · `npm run demo` · `npm run eval -- --mock`
+- `npm run agent -- samples/inputs/BC-01.json --auto-approve` · `npm run trace -- <traceId>` · `npm run start:api` (browser UI at http://localhost:3000; UI source `src/api/ui.html`)
 
 ## Architecture (read README §4 for the diagram)
 `src/graph` (state/nodes/wiring) · `src/tools` (8 Zod-typed tools) · `src/domain` (pure logic) · `src/guardrails` · `src/llm` (+ `src/prompts/*.md`) · `src/crm` (SQLite) · `src/observability` · `src/api` (NestJS) · `samples/` · `fixtures/llm/` · `tests/{unit,integration,e2e}`
@@ -21,7 +21,7 @@ TypeScript + LangGraph.js agent that turns an inbound real-estate enquiry into s
 ## Conventions
 - Strict TS, Zod at every boundary, no `any` outside tool-registry plumbing. Bundler module resolution (no `.js` import suffixes).
 - Every behaviour change ships with a test. New business case = sample + expected + fixtures + e2e (see `/new-case`).
-- MockLLM fixtures are hand-authored; real-model quality claims must come from a live `npm run eval` (see README §6); the committed run is gpt-4o-mini, one run, tuned on the same 12 samples.
+- MockLLM fixtures are hand-authored; real-model quality claims must come from a live `npm run eval` (see README §6); the committed runs are in `docs/evals/` (4 models, one run each; H-01..06 is now a regression set, not held-out).
 - NestJS uses explicit `@Inject(...)` tokens (tsx/esbuild emits no decorator metadata).
 
 ## Safety rules for this repo

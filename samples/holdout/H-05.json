@@ -1,0 +1,18 @@
+{
+  "id": "H-05",
+  "description": "chatty and vague, nothing actionable yet",
+  "message": {
+    "from": "sam.ortiz@gmail.com",
+    "subject": "quick question",
+    "receivedAt": "2026-12-14T09:00:00Z",
+    "body": "Hi there!\n\nHope you are well. Do you have anything available at the moment? We are a small design team and might need some room soon. No rush.\n\nThanks,\nSam"
+  },
+  "expected": {
+    "decision": "committed",
+    "triage": "relevant",
+    "leadStatus": "needs_info",
+    "notFlags": [
+      "hot_lead"
+    ]
+  }
+}

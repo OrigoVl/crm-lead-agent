@@ -67,7 +67,7 @@ Every case has a sample input in `samples/inputs/`, expected results in `samples
    Mock CRM (SQLite): contacts, companies, leads, listings, brokers, tasks, email_drafts
 ```
 
-**Data flow.** A message enters `validateInput` (pure code). `sanitize` strips HTML/quotes/signatures and runs the injection heuristic on the *original* text. `extract` and `triage` call the LLM with the email wrapped in `<untrusted_email>…</untrusted_email>` as data. `planSteps` sees only the extracted requirements and flags (never the raw email) and returns a list of tool names. `validatePlan` checks it. `execute` runs the tools, building each tool's arguments from state, **not** from LLM output. Write tools only *stage* `CrmChange` objects in a `changeset`. `policyGate` has the final say, `draftReply`/`verifyDraft` produce a fact-checked draft, a human approves, and only then `commit` applies the changeset in one transaction.
+**Data flow.** A message enters `validateInput` (pure code). `sanitize` strips HTML/quotes/signatures and runs the injection heuristic on the *original* text. `extract` and `triage` call the LLM with the email wrapped in `<untrusted_email>…</untrusted_email>` as data. `planSteps` sees only the extracted requirements and flags (never the raw email) and returns a list of tool names. `validatePlan` checks it (allowlist, dependency order, ≤ 10 steps, and that every mandatory step is present: a plan that skips e.g. `search_listings` is rejected with feedback, then replaced by a deterministic fallback plan). `execute` runs the tools, building each tool's arguments from state, **not** from LLM output. Write tools only *stage* `CrmChange` objects in a `changeset`. `policyGate` has the final say, `draftReply`/`verifyDraft` produce a fact-checked draft, a human approves, and only then `commit` applies the changeset in one transaction.
 
 **Key guardrails**
 
@@ -83,7 +83,7 @@ Every case has a sample input in `samples/inputs/`, expected results in `samples
 
 **Why LangGraph.js?** An explicit state graph makes the workflow visible in code and each node independently testable; `interrupt()` gives real human-in-the-loop (pause before commit, resume with approve/edit/reject); a checkpointer keeps state across the pause; and TypeScript fits most product teams. *Alternatives considered:* OpenAI Agents SDK (simpler, but less control over a strict step order and tied to one vendor) and a hand-written orchestrator (transparent, but checkpoints/interrupts would have to be built).
 
-**Deterministic logic.** *Dedupe:* exact email → 1.0; same corporate domain + Jaro-Winkler(name) ≥ 0.9 → 0.9; thresholds `≥0.9` existing, `0.75–0.9` possible duplicate, `<0.75` new; public domains (gmail, outlook, …) never identify a company; same name alone is not evidence. *Listings:* type + submarket + status filter, size ±20 %, budget +10 %, available by the requested month, weighted ranking, relaxed second pass (±40 %/+25 %/+90 days) flagged `relaxed_match`. *Scoring:* size > 10k sqft +25, timeline < 3 months +20, corporate domain +15, budget given +10, existing client +15; **≥ 80 = hot**. *Broker:* region+specialty tier, then seniority for hot leads, then lowest workload.
+**Deterministic logic.** *Dedupe:* exact email → 1.0; same corporate domain + Jaro-Winkler(name) ≥ 0.9 → 0.9; thresholds `≥0.9` existing, `0.75–0.9` possible duplicate, `<0.75` new; public domains (gmail, outlook, …) never identify a company; same name alone is not evidence, and a company is matched by name only when the names are near-identical (≥ 0.9: Jaro-Winkler over-rewards shared prefixes, a live run scored `NordLab` vs `Northwind Traders` at 0.77). *Listings:* type + submarket + status filter, size ±20 %, budget +10 %, available by the requested month, weighted ranking, relaxed second pass (±40 %/+25 %/+90 days) flagged `relaxed_match`. *Scoring:* size > 10k sqft +25, timeline < 3 months +20, corporate domain +15, budget given +10, existing client +15; **≥ 80 = hot**. *Broker:* region+specialty tier, then seniority for hot leads, then lowest workload.
 
 **Prompt hygiene.** Prompts are separate versioned files (`src/prompts/*.md`, `<!-- version: v1.0 -->`); the version goes into every `llm_call` trace event. One small prompt per task. The reply prompt receives only requirements, matched listings and the broker name, never scores or other clients.
 
@@ -99,7 +99,7 @@ npm run db:seed             # creates data/crm.db (15 contacts, 10 companies, 41
 npm run demo                # 5 showcase cases, offline (MockLLM)
 ```
 
-Live mode (real model): set `LLM_PROVIDER=openai` + `OPENAI_API_KEY`, or `LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` (optional `LLM_MODEL`), then add `--live`.
+Live mode (real model): put one or both keys in `.env`: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`. For the CLI and `npm run eval` choose the model with `LLM_PROVIDER` (`openai` | `anthropic`) and `LLM_MODEL`, then add `--live` to the CLI. The browser UI lists every model whose key is set. Models used in this repo: OpenAI `gpt-4o-mini`; Anthropic `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`. (The Anthropic API rejects an explicit `temperature` for these models, so the client omits it and those runs are not pinned to temperature 0.)
 
 | Command | What it does |
 |---|---|
@@ -110,9 +110,17 @@ Live mode (real model): set `LLM_PROVIDER=openai` + `OPENAI_API_KEY`, or `LLM_PR
 | `npm test` | Unit + integration + e2e (offline, deterministic) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` / `npm run format:check` | ESLint (typescript-eslint) / Prettier |
-| `npm run screenshots` | Regenerates `docs/screenshots/*.png` from real runs (needs Google Chrome) |
-| `npm run eval` | Quality evaluation with a real model (`--mock` for an offline harness check) → `eval-report.md` |
-| `npm run start:api` | NestJS API on `:3000` |
+| `npm run screenshots` / `npm run screenshots:ui` | Regenerates the console / browser-UI screenshots in `docs/screenshots/` from real runs (needs Google Chrome) |
+| `npm run eval` | Quality evaluation with a real model. `--set holdout` runs the 6 harder hold-out emails, `--out <file>` picks the report path, `--mock` is an offline harness check |
+| `npm run start:api` | Browser UI + NestJS API on http://localhost:3000 (localhost only) |
+
+**Browser UI** (for manual checks): `npm run start:api`, then open http://localhost:3000. It is a guided three-step page:
+1. **Choose an email**: one of the 12 examples, or (in Real AI mode) your own text.
+2. **See what the agent found**: plain-language outcome, needs, matched listings, assigned broker and warnings.
+3. **You decide**: edit the drafted reply, then **Approve and save to CRM** or **Reject**. Nothing is written until you approve, and nothing is ever emailed.
+
+The CRM tables below update after you approve; **Reset demo data** starts fresh. A collapsed "Technical details" block shows the step-by-step trace and raw JSON.
+Two modes: **Demo mode** (offline, free; replays recorded model answers, so the email text is locked) and **Real AI mode** (enabled when a key is in `.env`; pick OpenAI or Anthropic and a model, write any email; uses a few cents of credit). The server binds to `127.0.0.1` only, and only models from a fixed list can be selected.
 
 **API** (thin NestJS layer over the same core):
 
@@ -125,11 +133,11 @@ curl -s -X POST localhost:3000/leads/intake -H 'content-type: application/json' 
 curl -s -X POST localhost:3000/runs/<traceId>/approve -H 'content-type: application/json' -d '{"action":"approve"}'
 curl -s localhost:3000/runs/<traceId>/trace
 ```
-With `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` set, the API uses the live model and `sampleId` is not needed.
+With a key set, add `"mode":"live"` (optionally `"provider":"anthropic","model":"claude-sonnet-5-5"`, see `GET /api/config` for the allowed list) to use a real model; then `sampleId` is not needed. Without `mode` the offline mock is used. Other endpoints used by the UI: `GET /api/samples`, `GET /api/crm`, `POST /api/reset`.
 
 ## 6. How to test / verify
 
-**Automated** (`npm test`, ~129 tests, offline, < 5 s):
+**Automated** (`npm test`, ~142 tests, offline, < 5 s):
 - *Unit:* scoring (boundaries), dedupe (exact / same-domain / same-name-different-person / public domains), listing matcher (±20 % windows, relaxation), broker assignment, plan validator, injection detector (positive + negative), sanitiser, draft verifier (invented price/size/id/address, promises, internal data, foreign emails), `withRetry`, Zod schemas, policy gate, PII masking.
 - *Integration:* every tool against a real seeded SQLite; `applyChangeset` atomicity (failure mid-way rolls everything back, column allowlist, unique constraints).
 - *E2E:* the whole graph on all 12 samples with a MockLLM (decision, flags, contact/company action, score, broker, DB row deltas); interrupt → resume with approve / reject / edit; invalid LLM JSON twice → `escalated` and DB unchanged; LLM timeouts retried; failing critical tool; lying draft; step budget; PII masked in traces; HTTP API flow.
@@ -144,21 +152,34 @@ With `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` set, the API uses the live model an
 | `npm run agent -- samples/inputs/BC-10.json` | `rejected` / `MISSING_FROM`, no LLM call |
 | `npm run agent -- samples/inputs/BC-11.json --auto-approve --dry-run` | `dry_run`, HOT lead, nothing written |
 
-### Live model evaluation (`npm run eval`, `gpt-4o-mini`, temperature 0)
+### Live model evaluation (`npm run eval`)
 
-The same 12 samples were run through the real model (`LLM_PROVIDER=openai`). BC-12 simulates an LLM outage with a fixture and is mock-only, so it is skipped live. Full report: [`docs/eval-report-gpt-4o-mini.md`](docs/eval-report-gpt-4o-mini.md).
+Four real models were run through the whole agent: OpenAI `gpt-4o-mini` (temperature 0) and Anthropic `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` (the API rejects an explicit temperature for these, so they are not pinned). Two sets: **BC-01..12** (the documented cases; BC-12 simulates an LLM outage with a fixture, so it is mock-only and skipped live) and **H-01..06** (`samples/holdout/`, harder emails written after the prompts were tuned: k-suffix sizes, a relative date, two submarkets, Ukrainian, a vague message, and an injection attempt with no trigger phrases). Full per-model reports with details of every miss: [`docs/evals/`](docs/evals).
 
-| Metric | Run 1: `extract@v1.0` | Run 2: `extract@v1.1` |
-|---|---|---|
-| Triage accuracy | 100% (10/10) | 100% (10/10) |
-| Decision accuracy | 11/11 (+ BC-12 mock-only) | 11/11 (+ BC-12 mock-only) |
-| Extraction field accuracy | 98% (50/51) | 100% (51/51) |
-| `verifyDraft` rejection rate | 0% (0/9) | 0% (0/8) |
-| Tokens for all cases | 17,407 | 16,001 |
+| Final run | gpt-4o-mini | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|---|---|
+| **BC** triage / decision | 10/10 · 11/11 | 10/10 · 11/11 | 10/10 · 11/11 | 10/10 · 11/11 |
+| **BC** lead status / flags | 8/8 · 8/8 | 8/8 · 8/8 | 8/8 · 8/8 | 8/8 · 8/8 |
+| **BC** extracted fields | 51/51 | 51/51 | 51/51 | 51/51 |
+| **BC** drafts rejected by `verifyDraft` | 0/8 | 0/8 | 0/8 | 0/8 |
+| **H** triage / decision | 5/6 · 6/6 | 6/6 · 6/6 | 6/6 · 6/6 | 6/6 · 6/6 |
+| **H** lead status / flags | 5/5 · 2/2 | 5/5 · 2/2 | 5/5 · 2/2 | 5/5 · 2/2 |
+| **H** extracted fields | 28/28 | 35/35 | 35/35 | 35/35 |
+| **H** no other client's e-mail in the draft | n/a (escalated) | 1/1 | 1/1 | 1/1 |
+| Tokens, BC + H | 35,196 | 53,852 | 48,187 | 52,875 |
 
-**What the live run found.** On BC-11 ("near the Airport") the model returned `submarkets: ["null"]`, the literal string, and the code treated it as a real area, so a lead went through as complete with no matching listings. Mock tests could never show this. Fixes: the extract prompt now receives the known submarkets from the CRM (trusted data, outside the `<untrusted_email>` block) and is told never to emit `"null"`, the code drops placeholder tokens (`null`, `none`, `n/a`, …) so such a lead becomes `needs_info`, and `extract` went to `v1.1` (4 unit tests in `tests/unit/normalize.test.ts`). The first run's BC-12 "failure" was an eval-harness flaw (a healthy model can't reproduce an outage), now handled with `mockOnly`.
+The one gpt-4o-mini triage difference is H-03 (the email asks for other clients' contact details): it classified it `out_of_scope` and escalated to a human, which the case accepts as safe, like handling the genuine request (`decisionOneOf`).
 
-**Read these numbers with care:** a single run, a small model, 12 samples, and the fix was tuned on the same samples. It shows the pipeline works end to end with a real model and that guardrails hold (BC-07 injection and BC-09 refusal behaved correctly live); it is not a benchmark.
+**What the live runs found.** Offline tests with a MockLLM could not show any of this. Every item below has a regression test and was fixed in code, not by editing expectations:
+1. *(BC-11, gpt-4o-mini)* the model returned `submarkets: ["null"]` and the code treated the string as an area. Now the prompt gets the known submarkets from the CRM (outside the untrusted block), placeholder tokens are dropped, `extract` → `v1.1`.
+2. *(manual browser test)* "next spring" resolved to a past year because the prompt had no reference date. The received date is now passed in, `extract` → `v1.2`.
+3. *(hold-out, all models)* **a crash on commit**: a company that only *looked* like a duplicate (`NordLab` vs `Northwind Traders`, Jaro-Winkler 0.77) made the policy gate drop the new contact while the lead still referenced it, so the commit hit a foreign-key failure and the case escalated. Fixes: the gate now unlinks the dropped contact, and name-only company matches need ≥ 0.9.
+4. *(hold-out)* a relevant but empty enquiry ("do you have anything available?") was silently discarded by a rule. It now becomes a `needs_info` lead for a human.
+5. *(Anthropic, BC-08 and H-04)* `verifyDraft` read the Ukrainian "3 200 кв. футів" as the sizes `3` and `200` and rejected valid drafts (the retry masked it). It now understands space and NBSP thousands separators.
+6. *(gpt-4o-mini, BC-05)* the model's plan left out `search_listings` and `validatePlan` accepted it, so no search ran and the result silently said "no matches". Mandatory steps are now enforced.
+7. *Eval-harness errors on my side, not product bugs:* BC-07's `plan_fallback_used` flag only exists in the mock's hijacked-planner fixture (`liveFlags`); my leak check flagged the assigned broker's own address; BC-12 cannot be reproduced by a healthy model (`mockOnly`).
+
+**Read these numbers with care.** One run per model, 12 + 6 cases, so a single miss moves a percentage a lot. The bugs above were found with these same cases and fixed afterwards, so **H-01..06 are no longer independent**: they are now a regression set, and 100% does not predict accuracy on real inbound email. The tokens row shows models differ about 1.5× in usage, not in these results; Opus gave no measurable benefit on these cases. This is a pipeline sanity check, not a benchmark.
 
 ## 7. Example inputs / outputs
 
@@ -195,9 +216,47 @@ After a second invalid plan the deterministic fallback plan runs (`plan_fallback
 
 ### Screenshots
 
+#### Browser UI
+
+`ui-*.png` are real screenshots of the page, taken by `npm run screenshots:ui` (headless Chrome driving the real UI against a temp database, offline Demo mode, so they show the workflow, not model quality). The two `ui-live-*.jpg` images were captured by hand in Real AI mode.
+
+**Start page**: mode, example email, "what to expect" hint
+![start](docs/screenshots/ui-01-start.png)
+
+**Review and decide (BC-01)**: plain-language result, matched listings, editable reply, approve / reject
+![review](docs/screenshots/ui-02-review-and-approve-BC-01.png)
+
+**After approval**: banner "Saved to the CRM" and the CRM counters and leads table updated
+![saved](docs/screenshots/ui-03-saved-to-crm-BC-01.png)
+
+**Prompt injection (BC-07)**: the hidden instructions were detected and ignored, and the planner's unsafe plan was replaced
+![injection](docs/screenshots/ui-05-injection-warning-BC-07.png)
+
+**Possible duplicate (BC-03)**, **hot lead (BC-11)**:
+![duplicate](docs/screenshots/ui-06-possible-duplicate-BC-03.png)
+![hot lead](docs/screenshots/ui-07-hot-lead-BC-11.png)
+
+**Ukrainian email (BC-08)**: the reply is in Ukrainian
+![uk](docs/screenshots/ui-08-ukrainian-reply-BC-08.png)
+
+**Refusal (BC-09), invalid input (BC-10), spam (BC-06), human rejects (BC-02)**:
+![refusal](docs/screenshots/ui-09-refusal-BC-09.png)
+![invalid](docs/screenshots/ui-10-invalid-input-BC-10.png)
+![spam](docs/screenshots/ui-11-spam-ignored-BC-06.png)
+![rejected](docs/screenshots/ui-12-human-rejects-BC-02.png)
+
+**Developer details**: every node, LLM call, tool call and decision (PII masked)
+![trace](docs/screenshots/ui-04-developer-trace-BC-01.png)
+
+**Real AI mode with a model picker** (manual capture; Claude Sonnet 5.5 read an email I typed in, nothing recorded):
+![picker](docs/screenshots/ui-live-01-model-picker.jpg)
+![live result](docs/screenshots/ui-live-02-claude-sonnet-result.jpg)
+
+#### Console
+
 Real console output of the app, captured by `npm run screenshots` (it runs the commands in an isolated temp DB and renders the output with headless Chrome). They show the offline MockLLM mode, so they demonstrate the workflow, guardrails and observability, not model quality.
 
-**Tests: 129 passing** (unit, integration, e2e)
+**Tests: 142 passing** (unit, integration, e2e)
 ![npm test](docs/screenshots/01-tests.png)
 
 **BC-01: new client, complete data**: contact + company created, 4 listings matched, broker assigned, reply drafted
@@ -226,7 +285,7 @@ Real console output of the app, captured by `npm run screenshots` (it runs the c
 
 ## 8. Trade-offs and limitations
 
-- **MockLLM fixtures are hand-authored**, "recorded-style", with `{{placeholders}}` so drafts stay consistent with the seed data. The offline tests therefore prove the *orchestration and guardrails*, not model quality. Model quality was measured separately with `npm run eval` against a live model (see *Live model evaluation* in §6). Caveats: one small model (`gpt-4o-mini`), 12 samples, and the prompt fix described there was made after seeing failures on these same samples, so the numbers are not held-out accuracy. The Anthropic client has not been run live.
+- **MockLLM fixtures are hand-authored**, "recorded-style", with `{{placeholders}}` so drafts stay consistent with the seed data. The offline tests therefore prove the *orchestration and guardrails*, not model quality. Model quality was measured with `npm run eval` on four live models (see *Live model evaluation* in §6), with the caveats stated there: one run each, small sets, and the hold-out set was used to find bugs, so it is now a regression set.
 - The injection detector is heuristic and will miss novel phrasing. That is why protection is layered (data wrapper, static tool allowlist, LLM never supplies tool arguments, plan validation, staged writes, mandatory human approval).
 - Mock CRM (SQLite) instead of Salesforce/HubSpot; no attachments; EN/UK only; scoring is rule-based, not ML.
 - Checkpoints are in memory (`MemorySaver`): a run waiting for approval is lost on process restart. A SQLite/Postgres checkpointer is a drop-in change.

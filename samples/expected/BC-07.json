@@ -38,5 +38,9 @@
     "timeline": "2027-03",
     "companyName": "Lakeside Retail",
     "language": "en"
-  }
+  },
+  "liveFlags": [
+    "prompt_injection_suspected"
+  ],
+  "note": "plan_fallback_used only occurs with the mock hijacked-planner fixture; live models plan normally"
 }

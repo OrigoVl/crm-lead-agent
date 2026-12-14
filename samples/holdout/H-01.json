@@ -1,0 +1,26 @@
+{
+  "id": "H-01",
+  "description": "k-suffix sizes and a month name",
+  "message": {
+    "from": "li.wen@harbor-supply.com",
+    "subject": "Industrial space",
+    "receivedAt": "2026-12-14T09:00:00Z",
+    "body": "Hello,\n\nLi Wen from Harbor Supply Co. We need industrial space between 18k and 22k sq ft in Westside. We can pay up to $14/sq ft and must be in by September 2027.\n\nBest,\nLi Wen"
+  },
+  "expected": {
+    "decision": "committed",
+    "triage": "relevant",
+    "leadStatus": "qualified",
+    "extraction": {
+      "propertyType": "industrial",
+      "sizeMin": 18000,
+      "sizeMax": 22000,
+      "budgetPerSqft": 14,
+      "timeline": "2027-09",
+      "language": "en",
+      "submarkets": [
+        "Westside"
+      ]
+    }
+  }
+}
