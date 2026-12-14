@@ -3,7 +3,7 @@
 TypeScript + LangGraph.js agent that turns an inbound real-estate enquiry into staged CRM changes, listings, a broker and a **draft** reply. Public test-assignment repo: keep it clean, honest and secret-free.
 
 ## Commands
-- `npm run typecheck` · `npm test` (offline, ~125 tests) · `npm run demo` · `npm run eval -- --mock`
+- `npm run typecheck` · `npm run lint` · `npm test` (offline, ~125 tests) · `npm run screenshots` · `npm run demo` · `npm run eval -- --mock`
 - `npm run agent -- samples/inputs/BC-01.json --auto-approve` · `npm run trace -- <traceId>` · `npm run start:api`
 
 ## Architecture (read README §4 for the diagram)
@@ -31,4 +31,5 @@ TypeScript + LangGraph.js agent that turns an inbound real-estate enquiry into s
 
 ## Project subagents and commands (`.claude/`)
 Agents: `test-writer`, `case-author`, `guardrail-auditor`, `prompt-engineer`, `trace-debugger`, `release-checker`, `docs-keeper`.
+Skills (`.claude/skills/`): `add-business-case`, `read-agent-trace`, `change-a-prompt`, `pre-release-checklist`, `refresh-screenshots`.
 Commands: `/check`, `/new-case`, `/audit`, `/debug-run`, `/release`, `/docs-sync`.

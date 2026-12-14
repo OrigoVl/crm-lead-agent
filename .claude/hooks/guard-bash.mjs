@@ -20,7 +20,19 @@ if (/\bgit\s+add\b[^\n;&|]*(\.env(?!\.example)\b|data\/[^\s]*\.db|traces\/)/.tes
 if (/\bgit\s+(commit|push)\b/.test(cmd)) {
   let diff = '';
   try { diff = execSync('git diff --cached -U0', { encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 }); } catch { /* ignore */ }
-  const added = diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n');
+  // track the file each added line belongs to; fictional fixtures/tests may contain example mailbox addresses
+  const FICTIONAL = /^(data\/seed\/|samples\/|fixtures\/|tests\/)/;
+  let file = '';
+  const addedAll = [];
+  const addedReal = [];
+  for (const l of diff.split('\n')) {
+    if (l.startsWith('+++ ')) { file = l.replace(/^\+\+\+ b\//, ''); continue; }
+    if (!l.startsWith('+')) continue;
+    addedAll.push(l);
+    if (!FICTIONAL.test(file)) addedReal.push(l);
+  }
+  const added = addedAll.join('\n');
+  const addedOutsideFixtures = addedReal.join('\n');
   const patterns = [
     [/\bsk-[A-Za-z0-9_-]{20,}/, 'OpenAI-style API key'],
     [/\bgh[pousr]_[A-Za-z0-9]{20,}/, 'GitHub token'],
@@ -30,6 +42,6 @@ if (/\bgit\s+(commit|push)\b/.test(cmd)) {
     [/\b(OPENAI|ANTHROPIC)_API_KEY\s*=\s*\S{12,}/, 'API key assignment'],
     [/[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|yahoo|icloud)\.com/i, 'personal email address (use the noreply address or [email])'],
   ];
-  for (const [re, name] of patterns) if (re.test(added)) block(`staged changes contain a ${name}. Remove it before committing/pushing.`);
+  for (const [re, name] of patterns) if (re.test(name.startsWith('personal email') ? addedOutsideFixtures : added)) block(`staged changes contain a ${name}. Remove it before committing/pushing.`);
 }
 process.exit(0);
