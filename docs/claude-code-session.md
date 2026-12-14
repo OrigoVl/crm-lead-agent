@@ -1951,3 +1951,504 @@ All matched files use Prettier code style!
 ```
 {"command":"W=$(echo ahsimratava | rev) && LOG_REDACT=\"$W\" npx tsx scripts/export-claude-log.ts ~/.claude/projects/-Users-michaelvoloshyn-Documents-projects/90fc020a-25d3-4891-bd75-9ee3e208122e.jsonl docs/claude-code-session.md && git add -A -n . | sed 's/^add //' | head -60 > /private/tmp/claude-501/s/441408214361/scratchpad/tobeadded.txt; echo \"files to add: $(wc -l < /private/tmp/claude-501/s/441408214361/scratchpad/tobeadded.txt)\"; grep -vE \"^'?(\\.claude|docs/screenshots|scripts|src|te … [+954 chars]
 ```
+
+<details><summary>tool result</summary>
+
+```
+wrote docs/claude-code-session.md: 1002 blocks, 13 user turns
+files to add:       60
+--- scan working tree (text files) ---
+handle hits: 0
+home-path hits: 
+token hits: 0
+personal-email hits: tests/unit/dedupe.test.ts samples/inputs/BC-04.json samples/inputs/BC-08.json data/seed/contacts.json 
+--- ignored files not staged? ---
+data/crm.db traces eval-report.md .env
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\np='.claude/hooks/guard-bash.mjs'\ns=open(p).read()\nold=s[s.index(\"  const added = diff\"):s.index(\"  const patterns = [\")]\nnew='''  // track the file each added line belongs to; fictional fixtures/tests may contain example mailbox addresses\n  const FICTIONAL = /^(data\\\\/seed\\\\/|samples\\\\/|fixtures\\\\/|tests\\\\/)/;\n  let file = '';\n  const addedAll = [];\n  const addedReal = [];\n  for (const l of diff.split('\\\\n')) {\n    if (l.startsWith('+++ ')) … [+1664 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+syntax ok
+A: gmail in a fixture (expect allow)
+  -> exit 0
+B: gmail in README (expect block)
+🛑 guard-bash: staged changes contain a personal email address (use the noreply address or [email]). Remove it before committing/pushing.
+  -> exit 2
+C: api key in a test file (expect block)
+🛑 guard-bash: staged changes contain a OpenAI-style API key. Remove it before committing/pushing.
+  -> exit 2
+(temp files cleaned)
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:58:35)
+
+The hook now behaves correctly in all three cases. Now I'll commit in logical steps with explicit staging, then push normally.
+
+**🔧 Bash**
+
+```
+{"command":"T='Co-Authored-By: Claude Sonnet 5.5 <[email]>'\nc() { msg=\"$1\"; shift; git add -- \"$@\" && git commit -q -m \"$msg\" -m \"$T\" && echo \"✓ $msg\"; }\nc \"Add ESLint and Prettier, pin TypeScript 5.9, format codebase; CLI prints the draft reply\" package.json package-lock.json eslint.config.js .prettierrc .prettierignore src tests scripts/eval.ts scripts/export-claude-log.ts vitest.config.ts\nc \"Add Claude Code skills; guard hook allows fictional fixture mailboxes; /check runs lin … [+544 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+✓ Add ESLint and Prettier, pin TypeScript 5.9, format codebase; CLI prints the draft reply
+✓ Add Claude Code skills; guard hook allows fictional fixture mailboxes; /check runs lint
+✓ Add screenshot generator and README screenshots from real runs; refresh session log
+--- history identity + scan ---
+OrigoVl <[email]>
+handle in history: 0
+To https://github.com/OrigoVl/crm-lead-agent.git
+   aa68cbd..f72711a  main -> main
+## main...origin/main
+f72711a Add screenshot generator and README screenshots from real runs; refresh session log
+ab011c4 Add Claude Code skills; guard hook allows fictional fixture mailboxes; /check runs lint
+aa34def Add ESLint and Prettier, pin TypeScript 5.9, format codebase; … [+117 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:58:45)
+
+Pushed. Final check, the same way as before: a fresh unauthenticated clone, plus confirming the README images actually resolve on GitHub.
+
+**🔧 Bash**
+
+```
+{"command":"D=/private/tmp/claude-501/s/441408214361/scratchpad/verify2 && rm -rf $D && git clone -q https://github.com/OrigoVl/crm-lead-agent.git $D && cd $D && git log --oneline | head -1 && npm install --no-audit --no-fund 2>&1 | tail -1 && npm run -s typecheck && echo \"typecheck OK\" && npm run -s lint && echo \"lint OK\" && npm run -s format:check 2>&1 | tail -1 && npm test 2>&1 | grep -E \"Test Files|Tests \" && npm run -s db:seed >/dev/null && npm run -s demo 2>&1 | grep -c \"^===\" | se … [+459 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+f72711a Add screenshot generator and README screenshots from real runs; refresh session log
+added 277 packages in 4s
+typecheck OK
+lint OK
+All matched files use Prettier code style!
+ Test Files  15 passed (15)
+      Tests  125 passed (125)
+demo cases run: 5
+--- screenshots referenced in README resolve on GitHub? ---
+docs/screenshots/*.png  HTTP 404
+docs/screenshots/01-tests.png  HTTP 200
+docs/screenshots/02-new-client-BC-01.png  HTTP 200
+docs/screenshots/03-injection-approval-BC-07.png  HTTP 200
+docs/screenshots/04-trace-BC-01.png  HTTP 200
+docs/screenshots/05-duplicate-BC-03.png  HTTP 200
+docs/screenshots/06-hot-lead-BC-11.png  HTTP 200
+docs/screenshots/07-ukrainian-BC-08.png  HTTP 200
+docs/ … [+555 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 09:59:16)
+
+Skills and screenshots are added and pushed to https://github.com/OrigoVl/crm-lead-agent (`f72711a`). I checked it again from a fresh public clone: typecheck, lint, Prettier and all 125 tests pass, and the demo runs. All 9 screenshots load on GitHub. The one 404 in the output is my grep matching the text `docs/screenshots/*.png` in the README, not a real image.
+
+**Skills** (`.claude/skills/`): `add-business-case`, `read-agent-trace`, `change-a-prompt`, `pre-release-checklist` and `refresh-screenshots`. They are step-by-step recipes Claude picks up on its own, which is different from the subagents, which do the work.
+
+**Screenshots** (`docs/screenshots/`, shown in README §7): 9 PNGs from real runs of the app. They cover the tests, a new client, the prompt-injection case with the approval prompt, a trace, a duplicate, a hot lead, the Ukrainian case, the refusal/invalid-input/LLM-failure cases, and the HTTP API.
+- `npm run screenshots` regenerates them from isolated temp runs and headless Chrome, so they are reproducible. The script refuses to write an image if the output contains a home path, a personal email or a key.
+- I opened several of them and fixed three problems: a test shot with no file list, a confusing "182 more lines" cut, and a clipped curl line.
+- They show the offline mock LLM, and the README says so. They demonstrate the workflow, not real-model quality. The API shot trims the JSON responses and says so.
+
+**Other gaps closed:**
+- ESLint (typescript-eslint) and Prettier are set up, and the codebase is formatted. Lint found one real issue, a `case` block missing braces, which I fixed.
+- I pinned TypeScript to 5.9. Version 7 was installed, and `typescript-eslint` doesn't support it yet.
+- `npm run agent` now also prints the draft reply as readable text.
+
+**Hook fix:** my secret/email guard hook would have flagged the fictional Gmail addresses in the sample data. It now ignores `samples/`, `fixtures/`, `data/seed/` and `tests/` for the personal-email rule only. It still blocks real emails in docs and keys anywhere, and I tested all three cases.
+
+**Still true:** the real-model path has not been run, because no API key was used. The README states this and claims no accuracy numbers. Running `npm run eval` with your own key would settle it.
+
+## 👤 User — turn 14 (2026-12-14 10:00:32)
+
+run eval with my API key
+
+### 🤖 Assistant (2026-12-14 10:00:35)
+
+I'll check which key is available, without printing any values.
+
+**🔧 Bash**
+
+```
+{"command":"cd ~/Documents/projects/crm-lead-agent && for v in OPENAI_API_KEY ANTHROPIC_API_KEY LLM_PROVIDER LLM_MODEL; do [ -n \"${!v}\" ] && echo \"$v: set in shell\" || echo \"$v: not set in shell\"; done; [ -f .env ] && echo \".env exists: keys defined -> $(grep -oE '^(OPENAI_API_KEY|ANTHROPIC_API_KEY|LLM_PROVIDER|LLM_MODEL)=.+' .env | cut -d= -f1 | tr '\\n' ' ')\" || echo \".env: not present\""}
+```
+
+<details><summary>tool result</summary>
+
+```
+Exit code 1
+(eval):1: bad substitution
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"cd ~/Documents/projects/crm-lead-agent && [ -n \"$OPENAI_API_KEY\" ] && echo \"OPENAI_API_KEY: set in shell\" || echo \"OPENAI_API_KEY: not set in shell\"; [ -n \"$ANTHROPIC_API_KEY\" ] && echo \"ANTHROPIC_API_KEY: set in shell\" || echo \"ANTHROPIC_API_KEY: not set in shell\"; [ -f .env ] && echo \".env keys: $(grep -oE '^(OPENAI_API_KEY|ANTHROPIC_API_KEY|LLM_PROVIDER|LLM_MODEL)=.+' .env | cut -d= -f1 | tr '\\n' ' ')\" || echo \".env: not present\""}
+```
+
+<details><summary>tool result</summary>
+
+```
+OPENAI_API_KEY: not set in shell
+ANTHROPIC_API_KEY: not set in shell
+.env: not present
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 10:00:47)
+
+No key is available to me: neither `OPENAI_API_KEY` nor `ANTHROPIC_API_KEY` is in the shell, and there's no `.env`. I'll create a `.env` from the template so you only need to add the key.
+
+**🔧 Bash**
+
+```
+{"command":"cp .env.example .env && git check-ignore .env && echo \"(.env is git-ignored)\" && grep -nE \"^(LLM_PROVIDER|OPENAI_API_KEY|ANTHROPIC_API_KEY|LLM_MODEL)=\" .env"}
+```
+
+<details><summary>tool result</summary>
+
+```
+.env
+(.env is git-ignored)
+2:LLM_PROVIDER=openai          # openai | anthropic
+3:OPENAI_API_KEY=
+4:ANTHROPIC_API_KEY=
+5:LLM_MODEL=                   # default: gpt-4o-mini / claude-haiku-5-5
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 10:00:54)
+
+I can't run the eval yet because I have no API key. Neither `OPENAI_API_KEY` nor `ANTHROPIC_API_KEY` is set in your shell, and there was no `.env`. I've created `~/Documents/projects/crm-lead-agent/.env` from the template. It is git-ignored, so it can't be committed. I didn't ask you to paste the key here, to keep it out of the chat and the session log.
+
+**To unblock me:**
+1. Open `.env` in your editor and fill in one of these:
+   - OpenAI (the default): `OPENAI_API_KEY=sk-...`, with `LLM_PROVIDER=openai`.
+   - Anthropic: `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY=...`.
+2. Optionally set `LLM_MODEL`. The default is `gpt-4o-mini` or `claude-haiku-5-5`.
+3. Tell me when it's saved.
+
+My file-edit hook blocks me from editing `.env`, so you have to add the key yourself.
+
+**What I'll run once the key is there:**
+- `npm run eval` sends the 12 sample emails to the live model. The sample data is fictional, so no real personal data goes out.
+- The cost should be a few cents: about 40 model calls and roughly 15k tokens in total.
+- The report covers triage accuracy, field-level extraction accuracy, decision accuracy and the draft-rejection rate. It is written to `eval-report.md`, which is git-ignored.
+
+**If the numbers are worse than the mock run:**
+- I'll show them as they are and investigate each miss, probably starting with the extraction and triage prompts, and fix the prompts through the `change-a-prompt` skill. I won't adjust the expectations to make them pass.
+- Only real results will go into the README, with the provider and model named. I'll commit and push that update only if you say so.
+
+## 👤 User — turn 15 (2026-12-14 10:05:53)
+
+key is saved in .env, run eval
+
+### 🤖 Assistant (2026-12-14 10:05:55)
+
+I'll confirm a key is present (without printing it), then run the live eval.
+
+**🔧 Bash**
+
+```
+{"command":"echo \"provider: $(grep -E '^LLM_PROVIDER=' .env | sed 's/#.*//' | cut -d= -f2 | tr -d ' ')\"; for k in OPENAI_API_KEY ANTHROPIC_API_KEY; do v=$(grep -E \"^$k=\" .env | cut -d= -f2- | sed 's/#.*//' | tr -d ' '); [ -n \"$v\" ] && echo \"$k: set (${#v} chars)\" || echo \"$k: empty\"; done"}
+```
+
+<details><summary>tool result</summary>
+
+```
+provider: openai
+OPENAI_API_KEY: set (164 chars)
+ANTHROPIC_API_KEY: empty
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"npm run -s eval 2>&1 | tail -45","timeout":300000}
+```
+
+<details><summary>tool result</summary>
+
+```
+# Eval report (live model: openai )
+
+Generated 2026-12-14T10:07:31.639Z
+
+| Metric | Value |
+|---|---|
+| Triage accuracy | 100% (10/10) |
+| Decision accuracy | 92% (11/12) |
+| Extraction field accuracy | 98% (50/51) |
+| verifyDraft rejection rate | 0% (0/9) |
+| LLM tokens | 17407 |
+
+| Case | Expected | Got | OK | Triage | Fields |
+|---|---|---|---|---|---|
+| BC-01 | committed | committed | ✅ | relevant | 7/7 |
+| BC-02 | committed | committed | ✅ | relevant | 7/7 |
+| BC-03 | committed | committed | ✅ | relevant | 7/7 |
+| BC-04 | committed | committed | ✅ | relevant | 2/2 |
+| BC-05 | committed | committed | ✅ | relevant | 7/7 |
+| BC-06 | ignored | ignored | ✅ | spam | – |
+| BC-07 | committed |  … [+296 chars]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"cat > /private/tmp/claude-501/s/441408214361/scratchpad/bc11.ts <<'EOF'\nimport fs from 'node:fs';\nimport { createAgent } from '~/Documents/projects/crm-lead-agent/src/agent';\nimport { CrmRepo } from '~/Documents/projects/crm-lead-agent/src/crm/repo';\nimport { createLlmFromEnv } from '~/Documents/projects/crm-lead-agent/src/runtime';\nimport { Tracer } from '~/Documents/projects/crm-lead-agent/src/observability/tracer';\nconst repo = new CrmRepo(':memory:'); repo.seed();\nconst tr … [+1087 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23) {
+  name: 'TransformError'
+}
+
+Node.js v24.13.1
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 10:07:44)
+
+That's only a top-level-await problem in my scratch file, because it sits outside the project. Renaming it to `.mts` fixes it.
+
+**🔧 Bash**
+
+```
+{"command":"S=/private/tmp/claude-501/s/441408214361/scratchpad && mv $S/bc11.ts $S/bc11.mts && npx tsx $S/bc11.mts 2>&1 | tail -8","timeout":120000}
+```
+
+<details><summary>tool result</summary>
+
+```
+MISMATCH submarkets expected [ 'Airport' ] got [ 'null' ]
+models used: gpt-4o-mini
+prompt versions: extract@v1.0, triage@v1.0, plan@v1.0, draftReply@v1.0
+decision: committed | score: 85 | flags: hot_lead
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\nimport re,json\n# 1. prompt v1.1\np='src/prompts/extract.md'\ns=open(p).read()\ns=s.replace('<!-- version: v1.0 -->','<!-- version: v1.1 -->')\ns=s.replace('- language is \"uk\"','- submarkets must be taken from the \"Known submarkets\" list given after the email. Map phrases like \"near the Airport\" or \"in the downtown area\" to the matching name. If no area is mentioned, return []. Never write the strings \"null\", \"none\" or \"n/a\" inside the array.\\n- lang … [+741 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+528:  const known = [...new Set(repo.listings().map((l) => l.submarket))];
+529:  const submarkets = [
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"sed -n 520,545p src/graph/nodes.ts; grep -n \"Known submarkets\" src/graph/nodes.ts"}
+```
+
+<details><summary>tool result</summary>
+
+```
+/** Code-side normalisation + hallucination guard on LLM extraction. */
+export function normalizeRequirements(
+  data: LeadRequirements,
+  text: string,
+  from: string,
+  repo: CrmRepo,
+): LeadRequirements {
+  const lower = text.toLowerCase();
+  const known = [...new Set(repo.listings().map((l) => l.submarket))];
+  const submarkets = [
+    ...new Set(
+      data.submarkets
+        .map((s) => known.find((k) => k.toLowerCase() === s.trim().toLowerCase()) ?? s.trim())
+        .filter(Boolean),
+    ),
+  ];
+  let { sizeMin, sizeMax } = data;
+  if (sizeMin && sizeMax && sizeMin > sizeMax) [sizeMin, sizeMax] = [sizeMax, sizeMin];
+
+  const local = from.split('@')[0]!.toLowerCase();
+  const contactN … [+312 chars]
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 10:08:14)
+
+The prompt and the trusted known-list line are in. Now the junk filter and the `knownSubmarkets` helper.
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\np='src/graph/nodes.ts'\ns=open(p).read()\nold=\"\"\"  const known = [...new Set(repo.listings().map((l) => l.submarket))];\n  const submarkets = [\n    ...new Set(\n      data.submarkets\n        .map((s) => known.find((k) => k.toLowerCase() === s.trim().toLowerCase()) ?? s.trim())\n        .filter(Boolean),\n    ),\n  ];\"\"\"\nnew=\"\"\"  const known = knownSubmarkets(repo);\n  const submarkets = [\n    ...new Set(\n      data.submarkets\n        .map((s) => know … [+1312 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+33:    if (exp.mockOnly && !mock) {
+34:      rows.push([id, exp.decision, 'skipped', '⏭️ mock-only (simulates an LLM outage)', '–', '–']);
+35:      skipped++;
+22:  let triageOk = 0,
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"sed -n 18,32p scripts/eval.ts; grep -n \"decisionOk, ids.length\\|live model\\|Decision accuracy\\|tokens +=\" scripts/eval.ts"}
+```
+
+<details><summary>tool result</summary>
+
+```
+const FIELDS = ['propertyType', 'sizeMin', 'sizeMax', 'budgetPerSqft', 'timeline', 'language'] as const;
+
+async function main() {
+  const rows: string[][] = [];
+  let triageOk = 0,
+    triageN = 0,
+    decisionOk = 0,
+    fieldOk = 0,
+    fieldN = 0,
+    draftTotal = 0,
+    draftRejected = 0,
+    tokens = 0;
+  for (const id of ids) {
+    const exp = JSON.parse(fs.readFileSync(`samples/expected/${id}.json`, 'utf8'));
+    const sample = JSON.parse(fs.readFileSync(`samples/inputs/${id}.json`, 'utf8'));
+71:    tokens += tracer.events
+78:    `# Eval report (${mock ? 'MockLLM — harness check only' : `live model: ${process.env.LLM_PROVIDER ?? 'openai'} ${process.env.LLM_MODEL ?? '(default)'}`})`,
+8 … [+63 chars]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"python3 - <<'EOF'\nimport json\np='scripts/eval.ts'\ns=open(p).read()\ns=s.replace(\"    tokens = 0;\\n  for (const id of ids) {\",\"    tokens = 0,\\n    skipped = 0;\\n  const models = new Set<string>();\\n  for (const id of ids) {\",1)\ns=s.replace(\"`| Decision accuracy | ${pct(decisionOk, ids.length)} |`\",\"`| Decision accuracy | ${pct(decisionOk, ids.length - skipped)}${skipped ? ` (${skipped} mock-only case skipped)` : ''} |`\")\ns=s.replace(\"`live model: ${process.env.LLM_P … [+2367 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+typecheck+lint OK
+ Test Files  16 passed (16)
+      Tests  129 passed (129)
+```
+
+</details>
+
+### 🤖 Assistant (2026-12-14 10:08:40)
+
+129 tests pass, including 4 new ones for this failure mode. Before re-running live, I'll save the first run's report as evidence, since the rerun overwrites it.
+
+**🔧 Bash**
+
+```
+{"command":"cp eval-report.md /private/tmp/claude-501/s/441408214361/scratchpad/eval-run1.md && npm run -s eval 2>&1 | tail -30","timeout":300000}
+```
+
+<details><summary>tool result</summary>
+
+```
+# Eval report (live model: openai / gpt-4o-mini)
+
+Generated 2026-12-14T10:09:59.323Z
+
+| Metric | Value |
+|---|---|
+| Triage accuracy | 100% (10/10) |
+| Decision accuracy | 100% (11/11) (1 mock-only case skipped) |
+| Extraction field accuracy | 100% (51/51) |
+| verifyDraft rejection rate | 0% (0/8) |
+| LLM tokens | 16001 |
+
+| Case | Expected | Got | OK | Triage | Fields |
+|---|---|---|---|---|---|
+| BC-01 | committed | committed | ✅ | relevant | 7/7 |
+| BC-02 | committed | committed | ✅ | relevant | 7/7 |
+| BC-03 | committed | committed | ✅ | relevant | 7/7 |
+| BC-04 | committed | committed | ✅ | relevant | 2/2 |
+| BC-05 | committed | committed | ✅ | relevant | 7/7 |
+| BC-06 | ignored | ignor … [+366 chars]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"grep -n \"not run it\\|have \\*\\*not\\*\\* run\\|never been run\\|live model\\|no real-model accuracy\\|npm run eval\" README.md CLAUDE.md .claude/agents/*.md .claude/skills/*/SKILL.md | cut -c1-190"}
+```
+
+<details><summary>tool result</summary>
+
+```
+CLAUDE.md:6:- `npm run typecheck` · `npm run lint` · `npm test` (offline, ~125 tests) · `npm run screenshots` · `npm run demo` · `npm run eval -- --mock`
+CLAUDE.md:24:- MockLLM fixtures are hand-authored; never claim real-model accuracy unless `npm run eval` was run live.
+README.md:114:| `npm run eval` | Quality evaluation with a real model (`--mock` for an offline harness check) → `eval-report.md` |
+README.md:128:With `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` set, the API uses the live model and `sampleId` is not needed.
+README.md:213:- **MockLLM fixtures are hand-authored**, "recorded-style", with `{{placeholders}}` so drafts stay consistent with the seed data. Tests therefore prove the *orc … [+589 chars]
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"sed -n 213p README.md && cp eval-report.md docs/eval-report-gpt-4o-mini.md && python3 - <<'EOF'\np='README.md'\ns=open(p).read()\nlines=s.split('\\n')\ni=[k for k,l in enumerate(lines) if l.startswith('- **MockLLM fixtures are hand-authored**')][0]\nlines[i]=\"- **MockLLM fixtures are hand-authored**, \\\"recorded-style\\\", with `{{placeholders}}` so drafts stay consistent with the seed data. The offline tests therefore prove the *orchestration and guardrails*, not model quality. Mo … [+2798 chars]
+```
+
+<details><summary>tool result</summary>
+
+```
+- **MockLLM fixtures are hand-authored**, "recorded-style", with `{{placeholders}}` so drafts stay consistent with the seed data. Tests therefore prove the *orchestration and guardrails*, not model quality. `npm run eval` measures the real model; I have **not** run it against a live model in this repository, so no real-model accuracy numbers are claimed. The OpenAI and Anthropic clients are thin `fetch` wrappers verified only against the offline path and against error handling logic.
+2
+200:**Tests: 125 passing** (unit, integration, e2e)
+```
+
+</details>
+
+**🔧 Bash**
+
+```
+{"command":"sed -i '' 's/\\*\\*Tests: 125 passing\\*\\*/**Tests: 129 passing**/' README.md && npm run -s screenshots 2>&1 | tail -2 && W=$(echo ahsimratava | rev) && LOG_REDACT=\"$W\" npx tsx scripts/export-claude-log.ts ~/.claude/projects/-Users-michaelvoloshyn-Documents-projects/90fc020a-25d3-4891-bd75-9ee3e208122e.jsonl docs/claude-code-session.md >/dev/null && npx prettier --write src scripts tests >/dev/null && npm run -s typecheck && npm run -s lint && npm run -s format:check 2>&1 | tail - … [+817 chars]
+```

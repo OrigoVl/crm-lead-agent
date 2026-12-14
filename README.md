@@ -129,7 +129,7 @@ With `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` set, the API uses the live model an
 
 ## 6. How to test / verify
 
-**Automated** (`npm test`, ~125 tests, offline, < 5 s):
+**Automated** (`npm test`, ~129 tests, offline, < 5 s):
 - *Unit:* scoring (boundaries), dedupe (exact / same-domain / same-name-different-person / public domains), listing matcher (±20 % windows, relaxation), broker assignment, plan validator, injection detector (positive + negative), sanitiser, draft verifier (invented price/size/id/address, promises, internal data, foreign emails), `withRetry`, Zod schemas, policy gate, PII masking.
 - *Integration:* every tool against a real seeded SQLite; `applyChangeset` atomicity (failure mid-way rolls everything back, column allowlist, unique constraints).
 - *E2E:* the whole graph on all 12 samples with a MockLLM (decision, flags, contact/company action, score, broker, DB row deltas); interrupt → resume with approve / reject / edit; invalid LLM JSON twice → `escalated` and DB unchanged; LLM timeouts retried; failing critical tool; lying draft; step budget; PII masked in traces; HTTP API flow.
@@ -143,6 +143,22 @@ With `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` set, the API uses the live model an
 | `npm run agent -- samples/inputs/BC-07.json` | Flag `prompt_injection_suspected`, approval prompt, injected tool names never executed |
 | `npm run agent -- samples/inputs/BC-10.json` | `rejected` / `MISSING_FROM`, no LLM call |
 | `npm run agent -- samples/inputs/BC-11.json --auto-approve --dry-run` | `dry_run`, HOT lead, nothing written |
+
+### Live model evaluation (`npm run eval`, `gpt-4o-mini`, temperature 0)
+
+The same 12 samples were run through the real model (`LLM_PROVIDER=openai`). BC-12 simulates an LLM outage with a fixture and is mock-only, so it is skipped live. Full report: [`docs/eval-report-gpt-4o-mini.md`](docs/eval-report-gpt-4o-mini.md).
+
+| Metric | Run 1: `extract@v1.0` | Run 2: `extract@v1.1` |
+|---|---|---|
+| Triage accuracy | 100% (10/10) | 100% (10/10) |
+| Decision accuracy | 11/11 (+ BC-12 mock-only) | 11/11 (+ BC-12 mock-only) |
+| Extraction field accuracy | 98% (50/51) | 100% (51/51) |
+| `verifyDraft` rejection rate | 0% (0/9) | 0% (0/8) |
+| Tokens for all cases | 17,407 | 16,001 |
+
+**What the live run found.** On BC-11 ("near the Airport") the model returned `submarkets: ["null"]`, the literal string, and the code treated it as a real area, so a lead went through as complete with no matching listings. Mock tests could never show this. Fixes: the extract prompt now receives the known submarkets from the CRM (trusted data, outside the `<untrusted_email>` block) and is told never to emit `"null"`, the code drops placeholder tokens (`null`, `none`, `n/a`, …) so such a lead becomes `needs_info`, and `extract` went to `v1.1` (4 unit tests in `tests/unit/normalize.test.ts`). The first run's BC-12 "failure" was an eval-harness flaw (a healthy model can't reproduce an outage), now handled with `mockOnly`.
+
+**Read these numbers with care:** a single run, a small model, 12 samples, and the fix was tuned on the same samples. It shows the pipeline works end to end with a real model and that guardrails hold (BC-07 injection and BC-09 refusal behaved correctly live); it is not a benchmark.
 
 ## 7. Example inputs / outputs
 
@@ -181,7 +197,7 @@ After a second invalid plan the deterministic fallback plan runs (`plan_fallback
 
 Real console output of the app, captured by `npm run screenshots` (it runs the commands in an isolated temp DB and renders the output with headless Chrome). They show the offline MockLLM mode, so they demonstrate the workflow, guardrails and observability, not model quality.
 
-**Tests: 125 passing** (unit, integration, e2e)
+**Tests: 129 passing** (unit, integration, e2e)
 ![npm test](docs/screenshots/01-tests.png)
 
 **BC-01: new client, complete data**: contact + company created, 4 listings matched, broker assigned, reply drafted
@@ -210,7 +226,7 @@ Real console output of the app, captured by `npm run screenshots` (it runs the c
 
 ## 8. Trade-offs and limitations
 
-- **MockLLM fixtures are hand-authored**, "recorded-style", with `{{placeholders}}` so drafts stay consistent with the seed data. Tests therefore prove the *orchestration and guardrails*, not model quality. `npm run eval` measures the real model; I have **not** run it against a live model in this repository, so no real-model accuracy numbers are claimed. The OpenAI and Anthropic clients are thin `fetch` wrappers verified only against the offline path and against error handling logic.
+- **MockLLM fixtures are hand-authored**, "recorded-style", with `{{placeholders}}` so drafts stay consistent with the seed data. The offline tests therefore prove the *orchestration and guardrails*, not model quality. Model quality was measured separately with `npm run eval` against a live model (see *Live model evaluation* in §6). Caveats: one small model (`gpt-4o-mini`), 12 samples, and the prompt fix described there was made after seeing failures on these same samples, so the numbers are not held-out accuracy. The Anthropic client has not been run live.
 - The injection detector is heuristic and will miss novel phrasing. That is why protection is layered (data wrapper, static tool allowlist, LLM never supplies tool arguments, plan validation, staged writes, mandatory human approval).
 - Mock CRM (SQLite) instead of Salesforce/HubSpot; no attachments; EN/UK only; scoring is rule-based, not ML.
 - Checkpoints are in memory (`MemorySaver`): a run waiting for approval is lost on process restart. A SQLite/Postgres checkpointer is a drop-in change.

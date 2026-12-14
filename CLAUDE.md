@@ -3,7 +3,7 @@
 TypeScript + LangGraph.js agent that turns an inbound real-estate enquiry into staged CRM changes, listings, a broker and a **draft** reply. Public test-assignment repo: keep it clean, honest and secret-free.
 
 ## Commands
-- `npm run typecheck` · `npm run lint` · `npm test` (offline, ~125 tests) · `npm run screenshots` · `npm run demo` · `npm run eval -- --mock`
+- `npm run typecheck` · `npm run lint` · `npm test` (offline, ~129 tests) · `npm run screenshots` · `npm run demo` · `npm run eval -- --mock`
 - `npm run agent -- samples/inputs/BC-01.json --auto-approve` · `npm run trace -- <traceId>` · `npm run start:api`
 
 ## Architecture (read README §4 for the diagram)
@@ -21,7 +21,7 @@ TypeScript + LangGraph.js agent that turns an inbound real-estate enquiry into s
 ## Conventions
 - Strict TS, Zod at every boundary, no `any` outside tool-registry plumbing. Bundler module resolution (no `.js` import suffixes).
 - Every behaviour change ships with a test. New business case = sample + expected + fixtures + e2e (see `/new-case`).
-- MockLLM fixtures are hand-authored; never claim real-model accuracy unless `npm run eval` was run live.
+- MockLLM fixtures are hand-authored; real-model quality claims must come from a live `npm run eval` (see README §6); the committed run is gpt-4o-mini, one run, tuned on the same 12 samples.
 - NestJS uses explicit `@Inject(...)` tokens (tsx/esbuild emits no decorator metadata).
 
 ## Safety rules for this repo
