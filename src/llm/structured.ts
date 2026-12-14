@@ -8,15 +8,27 @@ import type { Prompt } from './prompts';
 export function extractJson(text: string): unknown {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
   const candidate = (fenced?.[1] ?? text).trim();
-  try { return JSON.parse(candidate); } catch { /* fall through to brace scan */ }
-  const s = candidate.indexOf('{'), e = candidate.lastIndexOf('}');
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    /* fall through to brace scan */
+  }
+  const s = candidate.indexOf('{'),
+    e = candidate.lastIndexOf('}');
   if (s >= 0 && e > s) return JSON.parse(candidate.slice(s, e + 1));
   throw new Error('no JSON object found');
 }
 
 export interface StructuredOpts<T> {
-  llm: LlmClient; tracer: Tracer; traceId: string; node: string; prompt: Prompt; user: string;
-  schema: z.ZodType<T>; caseId?: string | null; transportRetries?: number;
+  llm: LlmClient;
+  tracer: Tracer;
+  traceId: string;
+  node: string;
+  prompt: Prompt;
+  user: string;
+  schema: z.ZodType<T>;
+  caseId?: string | null;
+  transportRetries?: number;
 }
 
 /** One logical LLM call: transport retries, JSON parsing, Zod validation, one corrective retry on bad output. */
@@ -28,9 +40,11 @@ export async function structuredCall<T>(o: StructuredOpts<T>): Promise<{ data: T
     const res = await withRetry(
       () => o.llm.complete({ node: o.node, system: o.prompt.text, user, traceId: o.traceId, caseId: o.caseId }),
       {
-        retries: o.transportRetries ?? 2, baseMs: 50,
+        retries: o.transportRetries ?? 2,
+        baseMs: 50,
         shouldRetry: (e) => !(e instanceof AgentError) || e.retryable,
-        onRetry: (e, attempt) => o.tracer.emit(o.traceId, o.node, 'llm_retry', { attempt, error: (e as Error).message }),
+        onRetry: (e, attempt) =>
+          o.tracer.emit(o.traceId, o.node, 'llm_retry', { attempt, error: (e as Error).message }),
       },
     );
     tokens += res.inputTokens + res.outputTokens;
@@ -39,8 +53,12 @@ export async function structuredCall<T>(o: StructuredOpts<T>): Promise<{ data: T
       const parsed = o.schema.safeParse(extractJson(res.text));
       if (parsed.success) {
         o.tracer.emit(o.traceId, o.node, 'llm_call', {
-          promptVersion: o.prompt.tag, model: res.model, inputTokens: res.inputTokens, outputTokens: res.outputTokens,
-          latencyMs: Date.now() - t0, outputAttempt,
+          promptVersion: o.prompt.tag,
+          model: res.model,
+          inputTokens: res.inputTokens,
+          outputTokens: res.outputTokens,
+          latencyMs: Date.now() - t0,
+          outputAttempt,
         });
         return { data: parsed.data, tokens };
       }

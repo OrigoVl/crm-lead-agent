@@ -1,10 +1,22 @@
 import type { InboundMessage } from '../schemas';
 import { detectInjection } from './injectionDetector';
 
-export interface SanitizedMessage { subject: string; text: string; truncated: boolean; injection: { suspected: boolean; matches: string[] } }
+export interface SanitizedMessage {
+  subject: string;
+  text: string;
+  truncated: boolean;
+  injection: { suspected: boolean; matches: string[] };
+}
 export const MAX_TEXT = 8000;
 
-const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&nbsp;': ' ',
+};
 
 export function htmlToText(s: string): string {
   return s
@@ -29,7 +41,10 @@ export function sanitizeMessage(m: InboundMessage): SanitizedMessage {
   // detection runs on the original text so that stripping can never hide an attack
   const injection = detectInjection(`${m.subject}\n${m.body}`);
   let text = htmlToText(m.body);
-  text = stripQuotedAndSignature(text).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  text = stripQuotedAndSignature(text)
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   text = text.replace(/<\/?\s*(untrusted_email|system|assistant|context)\s*>/gi, '[filtered]');
   const truncated = text.length > MAX_TEXT;
   if (truncated) text = text.slice(0, MAX_TEXT);

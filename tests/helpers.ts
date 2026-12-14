@@ -9,7 +9,11 @@ import { Tracer } from '../src/observability/tracer';
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const loadSample = (id: string) => JSON.parse(fs.readFileSync(`${root}samples/inputs/${id}.json`, 'utf8'));
 export const loadExpected = (id: string) => JSON.parse(fs.readFileSync(`${root}samples/expected/${id}.json`, 'utf8'));
-export const sampleIds = () => fs.readdirSync(`${root}samples/inputs`).map((f) => f.replace('.json', '')).sort();
+export const sampleIds = () =>
+  fs
+    .readdirSync(`${root}samples/inputs`)
+    .map((f) => f.replace('.json', ''))
+    .sort();
 
 export function makeAgent(llm?: LlmClient) {
   const repo = new CrmRepo(':memory:');
@@ -20,4 +24,5 @@ export function makeAgent(llm?: LlmClient) {
   return { agent, repo, tracer, mock };
 }
 export const TABLES = ['contacts', 'companies', 'leads', 'tasks', 'email_drafts'] as const;
-export const counts = (repo: CrmRepo) => Object.fromEntries(TABLES.map((t) => [t, repo.count(t)])) as Record<(typeof TABLES)[number], number>;
+export const counts = (repo: CrmRepo) =>
+  Object.fromEntries(TABLES.map((t) => [t, repo.count(t)])) as Record<(typeof TABLES)[number], number>;

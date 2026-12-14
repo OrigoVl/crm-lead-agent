@@ -39,7 +39,12 @@ export class BudgetExceeded extends AgentError {
     super('BUDGET_EXCEEDED', message, false);
   }
 }
-export interface ErrorInfo { code: string; message: string; node?: string; retryable: boolean }
+export interface ErrorInfo {
+  code: string;
+  message: string;
+  node?: string;
+  retryable: boolean;
+}
 export function toErrorInfo(e: unknown, node?: string): ErrorInfo {
   if (e instanceof AgentError) return { code: e.code, message: e.message, node, retryable: e.retryable };
   return { code: 'UNEXPECTED', message: e instanceof Error ? e.message : String(e), node, retryable: false };

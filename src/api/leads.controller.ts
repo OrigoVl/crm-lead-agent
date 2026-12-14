@@ -8,7 +8,10 @@ export const TRACER = 'TRACER';
 
 @Controller()
 export class LeadsController {
-  constructor(@Inject(AGENT) private readonly agent: Agent, @Inject(TRACER) private readonly tracer: Tracer) {}
+  constructor(
+    @Inject(AGENT) private readonly agent: Agent,
+    @Inject(TRACER) private readonly tracer: Tracer,
+  ) {}
 
   /** Runs the agent until it needs human approval (or finishes). `sampleId` is only used by the offline mock LLM. */
   @Post('leads/intake')

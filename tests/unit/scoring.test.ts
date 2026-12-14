@@ -2,9 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { HOT_THRESHOLD, isHot, scoreLead } from '../../src/domain/scoring';
 import type { LeadRequirements } from '../../src/schemas';
 
-const base: LeadRequirements = { propertyType: 'office', sizeMin: null, sizeMax: null, submarkets: [], budgetPerSqft: null, timeline: null, contactName: null, companyName: null, phone: null, language: 'en', missingFields: [] };
+const base: LeadRequirements = {
+  propertyType: 'office',
+  sizeMin: null,
+  sizeMax: null,
+  submarkets: [],
+  budgetPerSqft: null,
+  timeline: null,
+  contactName: null,
+  companyName: null,
+  phone: null,
+  language: 'en',
+  missingFields: [],
+};
 const now = new Date('2026-12-12T00:00:00Z');
-const score = (r: Partial<LeadRequirements>, corp = false, existing = false) => scoreLead({ requirements: { ...base, ...r }, corporateDomain: corp, existingClient: existing, now });
+const score = (r: Partial<LeadRequirements>, corp = false, existing = false) =>
+  scoreLead({ requirements: { ...base, ...r }, corporateDomain: corp, existingClient: existing, now });
 const rules = (x: ReturnType<typeof score>) => x.breakdown.map((b) => b.rule);
 
 describe('scoreLead', () => {

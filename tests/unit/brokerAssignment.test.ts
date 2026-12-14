@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { assignBroker, type BrokerRow } from '../../src/domain/brokerAssignment';
 
-const B = (id: string, submarkets: string[], specialties: string[], seniority: BrokerRow['seniority'], active: number): BrokerRow => ({ id, name: id, email: `${id}@x.test`, submarkets, specialties, seniority, active_leads: active });
+const B = (
+  id: string,
+  submarkets: string[],
+  specialties: string[],
+  seniority: BrokerRow['seniority'],
+  active: number,
+): BrokerRow => ({ id, name: id, email: `${id}@x.test`, submarkets, specialties, seniority, active_leads: active });
 const brokers = [
   B('a', ['Downtown'], ['office'], 'mid', 5),
   B('b', ['Downtown'], ['office'], 'senior', 8),
@@ -16,7 +22,9 @@ describe('assignBroker', () => {
     expect(assignBroker(brokers, { submarkets: ['Downtown'], propertyType: 'office', hot: true })!.brokerId).toBe('b');
   });
   it('region-only match beats type-only match', () => {
-    expect(assignBroker(brokers, { submarkets: ['Downtown'], propertyType: 'industrial', hot: false })!.brokerId).toBe('d');
+    expect(assignBroker(brokers, { submarkets: ['Downtown'], propertyType: 'industrial', hot: false })!.brokerId).toBe(
+      'd',
+    );
   });
   it('falls back to the least loaded broker when nothing matches', () => {
     const r = assignBroker(brokers, { submarkets: [], propertyType: null, hot: false })!;

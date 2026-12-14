@@ -3,7 +3,13 @@ import path from 'node:path';
 import pino, { type Logger } from 'pino';
 import { maskPII } from './mask';
 
-export interface TraceEvent { ts: string; traceId: string; node: string; event: string; [k: string]: unknown }
+export interface TraceEvent {
+  ts: string;
+  traceId: string;
+  node: string;
+  event: string;
+  [k: string]: unknown;
+}
 
 export function createLogger(level = process.env.LOG_LEVEL ?? 'warn'): Logger {
   return pino({ level, base: undefined }, pino.destination(2));
@@ -26,6 +32,10 @@ export class Tracer {
     if (!this.opts.dir) return this.events.filter((e) => e.traceId === traceId);
     const f = path.join(this.opts.dir, `${traceId}.jsonl`);
     if (!fs.existsSync(f)) return [];
-    return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    return fs
+      .readFileSync(f, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l));
   }
 }

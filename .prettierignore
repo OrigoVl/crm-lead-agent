@@ -1,0 +1,9 @@
+node_modules
+data
+traces
+docs
+fixtures
+samples
+package-lock.json
+*.md
+.claude

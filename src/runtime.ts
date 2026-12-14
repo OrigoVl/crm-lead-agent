@@ -6,7 +6,12 @@ import { AnthropicClient, OpenAiClient } from './llm/httpClients';
 import { MockLlmClient } from './llm/mockClient';
 import { createLogger, Tracer } from './observability/tracer';
 
-export interface RuntimeOpts { live?: boolean; dbPath?: string; traceDir?: string | null; freshDb?: boolean }
+export interface RuntimeOpts {
+  live?: boolean;
+  dbPath?: string;
+  traceDir?: string | null;
+  freshDb?: boolean;
+}
 
 export function createLlmFromEnv(live: boolean): LlmClient {
   if (!live) return new MockLlmClient();
@@ -23,7 +28,11 @@ export function createLlmFromEnv(live: boolean): LlmClient {
 export function createRuntime(o: RuntimeOpts = {}) {
   const repo = new CrmRepo(o.dbPath ?? process.env.CRM_DB_PATH ?? 'data/crm.db');
   if (o.freshDb || !repo.isSeeded()) repo.seed();
-  const tracer = new Tracer({ dir: o.traceDir === undefined ? process.env.TRACE_DIR ?? 'traces' : o.traceDir, logger: createLogger(), keepInMemory: true });
+  const tracer = new Tracer({
+    dir: o.traceDir === undefined ? (process.env.TRACE_DIR ?? 'traces') : o.traceDir,
+    logger: createLogger(),
+    keepInMemory: true,
+  });
   const llm = createLlmFromEnv(!!o.live);
   const agent = createAgent({ llm, repo, tracer });
   return { agent, repo, tracer, llm };

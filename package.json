@@ -15,7 +15,11 @@
     "start:api": "tsx src/api/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@langchain/core": "^1.5.4",
@@ -31,10 +35,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   }
 }

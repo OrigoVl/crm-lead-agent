@@ -26,11 +26,19 @@ export function buildGraph(deps: AgentDeps) {
     .addConditionalEdges('extract', after('triageMessage'), ['triageMessage', 'finalize'])
     .addConditionalEdges('triageMessage', after('planSteps'), ['planSteps', 'finalize'])
     .addConditionalEdges('planSteps', after('validatePlan'), ['validatePlan', 'finalize'])
-    .addConditionalEdges('validatePlan', (s) => (s.decision ? 'finalize' : s.planFeedback ? 'planSteps' : 'execute'), ['planSteps', 'execute', 'finalize'])
+    .addConditionalEdges('validatePlan', (s) => (s.decision ? 'finalize' : s.planFeedback ? 'planSteps' : 'execute'), [
+      'planSteps',
+      'execute',
+      'finalize',
+    ])
     .addConditionalEdges('execute', after('policyGate'), ['policyGate', 'finalize'])
     .addConditionalEdges('policyGate', after('draftReply'), ['draftReply', 'finalize'])
     .addConditionalEdges('draftReply', after('verifyDraft'), ['verifyDraft', 'finalize'])
-    .addConditionalEdges('verifyDraft', (s) => (s.decision ? 'finalize' : s.draftFeedback ? 'draftReply' : 'humanApproval'), ['draftReply', 'humanApproval', 'finalize'])
+    .addConditionalEdges(
+      'verifyDraft',
+      (s) => (s.decision ? 'finalize' : s.draftFeedback ? 'draftReply' : 'humanApproval'),
+      ['draftReply', 'humanApproval', 'finalize'],
+    )
     .addConditionalEdges('humanApproval', after('commit'), ['commit', 'finalize'])
     .addEdge('commit', 'finalize')
     .addEdge('finalize', END);

@@ -3,7 +3,16 @@ import { fallbackPlan, validatePlan } from '../../src/guardrails/planValidator';
 import type { PlanStep } from '../../src/schemas';
 
 const P = (...tools: string[]): PlanStep[] => tools.map((tool) => ({ tool, args: {}, why: '' }));
-const FULL = ['search_contacts', 'search_companies', 'search_listings', 'score_lead', 'assign_broker', 'propose_upsert_contact', 'propose_create_lead', 'propose_create_task'];
+const FULL = [
+  'search_contacts',
+  'search_companies',
+  'search_listings',
+  'score_lead',
+  'assign_broker',
+  'propose_upsert_contact',
+  'propose_create_lead',
+  'propose_create_task',
+];
 
 describe('validatePlan', () => {
   it('accepts the full plan', () => expect(validatePlan(P(...FULL), { missingFields: [] }).ok).toBe(true));
@@ -17,11 +26,15 @@ describe('validatePlan', () => {
     expect(v.errors.join()).toContain('must come after search_contacts');
   });
   it('requires lead prerequisites and orders task after lead', () => {
-    expect(validatePlan(P('search_contacts', 'propose_upsert_contact', 'propose_create_lead'), { missingFields: [] }).ok).toBe(false);
+    expect(
+      validatePlan(P('search_contacts', 'propose_upsert_contact', 'propose_create_lead'), { missingFields: [] }).ok,
+    ).toBe(false);
     expect(validatePlan(P('propose_create_task'), { missingFields: [] }).ok).toBe(false);
   });
   it('rejects more than 10 steps, empty plans and duplicate tools', () => {
-    expect(validatePlan(P(...Array(11).fill('search_contacts')), { missingFields: [] }).errors.join()).toContain('max is 10');
+    expect(validatePlan(P(...Array(11).fill('search_contacts')), { missingFields: [] }).errors.join()).toContain(
+      'max is 10',
+    );
     expect(validatePlan([], { missingFields: [] }).ok).toBe(false);
     expect(validatePlan(P('search_contacts', 'search_contacts'), { missingFields: [] }).ok).toBe(false);
   });

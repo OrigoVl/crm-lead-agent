@@ -29,7 +29,20 @@ CREATE TABLE IF NOT EXISTS email_drafts (id TEXT PRIMARY KEY, lead_id TEXT NOT N
 const TABLES: Record<CrmChange['entity'], { table: string; cols: string[] }> = {
   company: { table: 'companies', cols: ['id', 'name', 'domain', 'industry'] },
   contact: { table: 'contacts', cols: ['id', 'first_name', 'last_name', 'email', 'phone', 'company_id', 'created_at'] },
-  lead: { table: 'leads', cols: ['id', 'contact_id', 'status', 'score', 'requirements_json', 'broker_id', 'source', 'source_email', 'created_at'] },
+  lead: {
+    table: 'leads',
+    cols: [
+      'id',
+      'contact_id',
+      'status',
+      'score',
+      'requirements_json',
+      'broker_id',
+      'source',
+      'source_email',
+      'created_at',
+    ],
+  },
   task: { table: 'tasks', cols: ['id', 'lead_id', 'broker_id', 'type', 'priority', 'due_at', 'note'] },
   email_draft: { table: 'email_drafts', cols: ['id', 'lead_id', 'to_email', 'subject', 'body', 'language', 'status'] },
 };
@@ -52,13 +65,14 @@ export class CrmRepo {
   seed(): void {
     const read = <T>(n: string): T[] => JSON.parse(fs.readFileSync(path.join(SEED_DIR, n + '.json'), 'utf8'));
     const tx = this.db.transaction(() => {
-      for (const t of ['email_drafts', 'tasks', 'leads', 'contacts', 'companies', 'listings', 'brokers']) this.db.exec(`DELETE FROM ${t}`);
+      for (const t of ['email_drafts', 'tasks', 'leads', 'contacts', 'companies', 'listings', 'brokers'])
+        this.db.exec(`DELETE FROM ${t}`);
       const ins = (table: string, rows: Record<string, unknown>[]) => {
         for (const r of rows) {
           const cols = Object.keys(r);
-          this.db.prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`).run(
-            ...cols.map((c) => (Array.isArray(r[c]) ? JSON.stringify(r[c]) : r[c])),
-          );
+          this.db
+            .prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`)
+            .run(...cols.map((c) => (Array.isArray(r[c]) ? JSON.stringify(r[c]) : r[c])));
         }
       };
       ins('companies', read('companies'));
@@ -69,9 +83,15 @@ export class CrmRepo {
     tx();
   }
 
-  companies(): CompanyRow[] { return this.db.prepare('SELECT * FROM companies').all() as CompanyRow[]; }
-  contacts(): ContactRow[] { return this.db.prepare('SELECT * FROM contacts').all() as ContactRow[]; }
-  listings(): ListingRow[] { return this.db.prepare('SELECT * FROM listings').all() as ListingRow[]; }
+  companies(): CompanyRow[] {
+    return this.db.prepare('SELECT * FROM companies').all() as CompanyRow[];
+  }
+  contacts(): ContactRow[] {
+    return this.db.prepare('SELECT * FROM contacts').all() as ContactRow[];
+  }
+  listings(): ListingRow[] {
+    return this.db.prepare('SELECT * FROM listings').all() as ListingRow[];
+  }
   brokers(): BrokerRow[] {
     return (this.db.prepare('SELECT * FROM brokers').all() as Record<string, unknown>[]).map((b) => ({
       ...(b as unknown as BrokerRow),
@@ -82,7 +102,9 @@ export class CrmRepo {
   count(table: string): number {
     return (this.db.prepare(`SELECT COUNT(*) n FROM ${table}`).get() as { n: number }).n;
   }
-  all<T = Record<string, unknown>>(table: string): T[] { return this.db.prepare(`SELECT * FROM ${table}`).all() as T[]; }
+  all<T = Record<string, unknown>>(table: string): T[] {
+    return this.db.prepare(`SELECT * FROM ${table}`).all() as T[];
+  }
 
   /** Applies a staged changeset atomically. Any failure rolls the whole thing back. */
   applyChangeset(changes: CrmChange[]): void {
@@ -92,20 +114,30 @@ export class CrmRepo {
         const def = TABLES[c.entity];
         if (!def) throw new ToolError('COMMIT_UNKNOWN_ENTITY', `Unknown entity ${c.entity}`, false);
         const data: Record<string, unknown> = { ...c.data };
-        if (c.entity === 'lead' && 'requirements' in data) { data.requirements_json = data.requirements; delete data.requirements; }
+        if (c.entity === 'lead' && 'requirements' in data) {
+          data.requirements_json = data.requirements;
+          delete data.requirements;
+        }
         const cols = Object.keys(data).filter((k) => k !== 'id');
         const bad = cols.filter((k) => !def.cols.includes(k));
-        if (bad.length) throw new ToolError('COMMIT_BAD_COLUMN', `Column(s) not allowed on ${c.entity}: ${bad.join(', ')}`, false);
+        if (bad.length)
+          throw new ToolError('COMMIT_BAD_COLUMN', `Column(s) not allowed on ${c.entity}: ${bad.join(', ')}`, false);
         const vals = cols.map((k) => {
           const v = data[k];
           return v !== null && typeof v === 'object' ? JSON.stringify(v) : v;
         });
         if (c.op === 'create') {
-          this.db.prepare(`INSERT INTO ${def.table} (id,${cols.join(',')}) VALUES (?,${cols.map(() => '?').join(',')})`).run(c.id, ...vals);
-          if (c.entity === 'lead' && data.broker_id) this.db.prepare('UPDATE brokers SET active_leads = active_leads + 1 WHERE id = ?').run(data.broker_id);
+          this.db
+            .prepare(`INSERT INTO ${def.table} (id,${cols.join(',')}) VALUES (?,${cols.map(() => '?').join(',')})`)
+            .run(c.id, ...vals);
+          if (c.entity === 'lead' && data.broker_id)
+            this.db.prepare('UPDATE brokers SET active_leads = active_leads + 1 WHERE id = ?').run(data.broker_id);
         } else {
-          const r = this.db.prepare(`UPDATE ${def.table} SET ${cols.map((k) => `${k}=?`).join(',')} WHERE id=?`).run(...vals, c.id);
-          if (r.changes !== 1) throw new ToolError('COMMIT_UPDATE_MISSING', `Update target ${c.entity}:${c.id} not found`, false);
+          const r = this.db
+            .prepare(`UPDATE ${def.table} SET ${cols.map((k) => `${k}=?`).join(',')} WHERE id=?`)
+            .run(...vals, c.id);
+          if (r.changes !== 1)
+            throw new ToolError('COMMIT_UPDATE_MISSING', `Update target ${c.entity}:${c.id} not found`, false);
         }
       }
     });

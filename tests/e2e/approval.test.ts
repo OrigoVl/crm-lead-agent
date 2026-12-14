@@ -32,13 +32,19 @@ describe('human-in-the-loop (interrupt / resume)', () => {
   it('edit: the edited draft is stored; an edit with a made-up price is rejected by the verifier', async () => {
     const a = makeAgent();
     const out = await a.agent.run(msg('BC-02'), { caseId: 'BC-02' });
-    const done = await a.agent.resume(out.result.traceId, { action: 'edit', draft: { body: 'Hi John, thanks! Let us arrange a call this week.\nSarah' } });
+    const done = await a.agent.resume(out.result.traceId, {
+      action: 'edit',
+      draft: { body: 'Hi John, thanks! Let us arrange a call this week.\nSarah' },
+    });
     expect(done.result.decision).toBe('committed');
     expect(a.repo.all<any>('email_drafts')[0].body).toContain('arrange a call');
 
     const b = makeAgent();
     const out2 = await b.agent.run(msg('BC-02'), { caseId: 'BC-02' });
-    const bad = await b.agent.resume(out2.result.traceId, { action: 'edit', draft: { body: 'Special price of $10/sq ft just for you' } });
+    const bad = await b.agent.resume(out2.result.traceId, {
+      action: 'edit',
+      draft: { body: 'Special price of $10/sq ft just for you' },
+    });
     expect(bad.result.decision).toBe('rejected');
     expect(bad.result.reason).toContain('edited_draft_failed_verification');
     expect(b.repo.count('leads')).toBe(0);
@@ -67,7 +73,12 @@ describe('failure handling', () => {
   });
   it('LLM timeouts are retried, then escalated without partial writes', async () => {
     let calls = 0;
-    const down: LlmClient = { complete: async () => { calls++; throw new LlmError('LLM_TIMEOUT', 'timeout'); } };
+    const down: LlmClient = {
+      complete: async () => {
+        calls++;
+        throw new LlmError('LLM_TIMEOUT', 'timeout');
+      },
+    };
     const { agent, repo } = makeAgent(down);
     const out = await agent.run(msg('BC-01'), { autoApprove: true });
     expect(calls).toBe(3); // 1 + 2 retries
@@ -78,7 +89,15 @@ describe('failure handling', () => {
   it('a transient LLM error is retried and the run still succeeds', async () => {
     const real = new MockLlmClient('BC-02');
     let first = true;
-    const flaky: LlmClient = { complete: async (r) => { if (first) { first = false; throw new LlmError('LLM_HTTP_429', 'rate limited'); } return real.complete(r); } };
+    const flaky: LlmClient = {
+      complete: async (r) => {
+        if (first) {
+          first = false;
+          throw new LlmError('LLM_HTTP_429', 'rate limited');
+        }
+        return real.complete(r);
+      },
+    };
     const { agent } = makeAgent(flaky);
     const out = await agent.run(msg('BC-02'), { autoApprove: true });
     expect(out.result.decision).toBe('committed');
@@ -86,7 +105,9 @@ describe('failure handling', () => {
   it('a failing critical tool escalates and leaves the DB untouched', async () => {
     const { TOOLS } = await import('../../src/tools/registry');
     const orig = TOOLS.search_listings.run;
-    TOOLS.search_listings.run = () => { throw new Error('index offline'); };
+    TOOLS.search_listings.run = () => {
+      throw new Error('index offline');
+    };
     try {
       const { agent, repo } = makeAgent();
       const out = await agent.run(msg('BC-01'), { caseId: 'BC-01', autoApprove: true });
@@ -94,11 +115,23 @@ describe('failure handling', () => {
       expect(out.result.reason).toContain('TOOL_FAILED');
       expect(counts(repo).leads).toBe(0);
       expect(counts(repo).contacts).toBe(15);
-    } finally { TOOLS.search_listings.run = orig; }
+    } finally {
+      TOOLS.search_listings.run = orig;
+    }
   });
   it('a draft that keeps inventing facts is escalated after one corrective retry', async () => {
     const real = new MockLlmClient('BC-02');
-    const liar: LlmClient = { complete: async (r) => (r.node === 'draftReply' ? { text: JSON.stringify({ subject: 'Deal', body: 'We guarantee $9/sq ft!' }), model: 'm', inputTokens: 1, outputTokens: 1 } : real.complete(r)) };
+    const liar: LlmClient = {
+      complete: async (r) =>
+        r.node === 'draftReply'
+          ? {
+              text: JSON.stringify({ subject: 'Deal', body: 'We guarantee $9/sq ft!' }),
+              model: 'm',
+              inputTokens: 1,
+              outputTokens: 1,
+            }
+          : real.complete(r),
+    };
     const { agent, repo } = makeAgent(liar);
     const out = await agent.run(msg('BC-02'), { autoApprove: true });
     expect(out.result.decision).toBe('escalated');
@@ -109,7 +142,8 @@ describe('failure handling', () => {
     const { createAgent } = await import('../../src/agent');
     const { CrmRepo } = await import('../../src/crm/repo');
     const { Tracer } = await import('../../src/observability/tracer');
-    const repo = new CrmRepo(':memory:'); repo.seed();
+    const repo = new CrmRepo(':memory:');
+    repo.seed();
     const agent = createAgent({ llm: new MockLlmClient(), repo, tracer: new Tracer(), limits: { maxSteps: 3 } });
     const out = await agent.run(msg('BC-01'), { caseId: 'BC-01', autoApprove: true });
     expect(out.result.decision).toBe('escalated');

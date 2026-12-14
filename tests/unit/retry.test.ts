@@ -19,6 +19,8 @@ describe('withRetry', () => {
     expect(fn).toHaveBeenCalledTimes(1);
   });
   it('withTimeout rejects slow work', async () => {
-    await expect(withTimeout(new Promise((r) => setTimeout(r, 200)), 10, () => new Error('slow'))).rejects.toThrow('slow');
+    await expect(withTimeout(new Promise((r) => setTimeout(r, 200)), 10, () => new Error('slow'))).rejects.toThrow(
+      'slow',
+    );
   });
 });

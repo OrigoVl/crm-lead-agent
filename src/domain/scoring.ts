@@ -1,8 +1,17 @@
 import type { LeadRequirements } from '../schemas';
 
 export const HOT_THRESHOLD = 80;
-export interface ScoreItem { rule: string; points: number; detail: string }
-export interface ScoreInput { requirements: LeadRequirements; corporateDomain: boolean; existingClient: boolean; now: Date }
+export interface ScoreItem {
+  rule: string;
+  points: number;
+  detail: string;
+}
+export interface ScoreInput {
+  requirements: LeadRequirements;
+  corporateDomain: boolean;
+  existingClient: boolean;
+  now: Date;
+}
 
 const DAY = 86_400_000;
 
@@ -19,7 +28,10 @@ export function scoreLead(i: ScoreInput): { score: number; breakdown: ScoreItem[
   if (i.corporateDomain) breakdown.push({ rule: 'corporate_domain', points: 15, detail: 'non-public email domain' });
   if (r.budgetPerSqft) breakdown.push({ rule: 'budget_specified', points: 10, detail: `$${r.budgetPerSqft}/sqft` });
   if (i.existingClient) breakdown.push({ rule: 'existing_client', points: 15, detail: 'contact already in CRM' });
-  const score = Math.min(100, breakdown.reduce((s, b) => s + b.points, 0));
+  const score = Math.min(
+    100,
+    breakdown.reduce((s, b) => s + b.points, 0),
+  );
   return { score, breakdown };
 }
 export const isHot = (score: number) => score >= HOT_THRESHOLD;

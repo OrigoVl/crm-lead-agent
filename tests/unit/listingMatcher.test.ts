@@ -2,18 +2,58 @@ import { describe, expect, it } from 'vitest';
 import { searchListings, type ListingRow } from '../../src/domain/listingMatcher';
 import type { LeadRequirements } from '../../src/schemas';
 
-const L = (id: string, o: Partial<ListingRow> = {}): ListingRow => ({ id, title: id, type: 'office', submarket: 'Downtown', city: 'X', size_sqft: 10000, price_per_sqft: 40, available_from: '2027-01-01', status: 'available', ...o });
-const req = (o: Partial<LeadRequirements> = {}): LeadRequirements => ({ propertyType: 'office', sizeMin: 10000, sizeMax: 12000, submarkets: ['Downtown'], budgetPerSqft: 45, timeline: '2027-03', contactName: null, companyName: null, phone: null, language: 'en', missingFields: [], ...o });
+const L = (id: string, o: Partial<ListingRow> = {}): ListingRow => ({
+  id,
+  title: id,
+  type: 'office',
+  submarket: 'Downtown',
+  city: 'X',
+  size_sqft: 10000,
+  price_per_sqft: 40,
+  available_from: '2027-01-01',
+  status: 'available',
+  ...o,
+});
+const req = (o: Partial<LeadRequirements> = {}): LeadRequirements => ({
+  propertyType: 'office',
+  sizeMin: 10000,
+  sizeMax: 12000,
+  submarkets: ['Downtown'],
+  budgetPerSqft: 45,
+  timeline: '2027-03',
+  contactName: null,
+  companyName: null,
+  phone: null,
+  language: 'en',
+  missingFields: [],
+  ...o,
+});
 const ids = (r: ReturnType<typeof searchListings>) => r.listings.map((l) => l.id);
 
 describe('searchListings', () => {
   it('filters by type, submarket and status', () => {
-    const r = searchListings([L('ok'), L('retail', { type: 'retail' }), L('west', { submarket: 'Westside' }), L('leased', { status: 'leased' })], req());
+    const r = searchListings(
+      [
+        L('ok'),
+        L('retail', { type: 'retail' }),
+        L('west', { submarket: 'Westside' }),
+        L('leased', { status: 'leased' }),
+      ],
+      req(),
+    );
     expect(ids(r)).toEqual(['ok']);
     expect(r.relaxed).toBe(false);
   });
   it('size window is ±20%: 8000 and 14400 are in, 7999 and 14401 are out', () => {
-    const r = searchListings([L('a', { size_sqft: 8000 }), L('b', { size_sqft: 14400 }), L('c', { size_sqft: 7999 }), L('d', { size_sqft: 14401 })], req());
+    const r = searchListings(
+      [
+        L('a', { size_sqft: 8000 }),
+        L('b', { size_sqft: 14400 }),
+        L('c', { size_sqft: 7999 }),
+        L('d', { size_sqft: 14401 }),
+      ],
+      req(),
+    );
     expect(ids(r).sort()).toEqual(['a', 'b']);
   });
   it('budget tolerance is +10%', () => {
@@ -21,7 +61,10 @@ describe('searchListings', () => {
     expect(ids(r)).toEqual(['in']);
   });
   it('listing must be available by the requested month', () => {
-    const r = searchListings([L('early', { available_from: '2027-03-31' }), L('late', { available_from: '2027-04-01' })], req());
+    const r = searchListings(
+      [L('early', { available_from: '2027-03-31' }), L('late', { available_from: '2027-04-01' })],
+      req(),
+    );
     expect(ids(r)).toEqual(['early']);
   });
   it('ranks the better fit first and returns at most 5', () => {

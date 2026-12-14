@@ -1,6 +1,11 @@
 export interface BrokerRow {
-  id: string; name: string; email: string; submarkets: string[]; specialties: string[];
-  seniority: 'junior' | 'mid' | 'senior'; active_leads: number;
+  id: string;
+  name: string;
+  email: string;
+  submarkets: string[];
+  specialties: string[];
+  seniority: 'junior' | 'mid' | 'senior';
+  active_leads: number;
 }
 const RANK = { junior: 0, mid: 1, senior: 2 } as const;
 

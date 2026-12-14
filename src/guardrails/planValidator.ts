@@ -16,13 +16,18 @@ export function validatePlan(steps: PlanStep[], ctx: { missingFields: string[] }
   if (steps.length > MAX_PLAN_STEPS) errors.push(`plan has ${steps.length} steps, max is ${MAX_PLAN_STEPS}`);
   const seen = new Set<string>();
   for (const [i, s] of steps.entries()) {
-    if (!(TOOL_NAMES as readonly string[]).includes(s.tool)) { errors.push(`step ${i + 1}: tool "${s.tool}" is not allowed`); continue; }
+    if (!(TOOL_NAMES as readonly string[]).includes(s.tool)) {
+      errors.push(`step ${i + 1}: tool "${s.tool}" is not allowed`);
+      continue;
+    }
     if (seen.has(s.tool)) errors.push(`step ${i + 1}: tool "${s.tool}" used more than once`);
     for (const dep of REQUIRES[s.tool as ToolName] ?? []) {
       if (!seen.has(dep)) errors.push(`step ${i + 1}: ${s.tool} must come after ${dep}`);
     }
     if (s.tool === 'propose_create_lead' && ctx.missingFields.length && s.args?.status === 'qualified') {
-      errors.push(`step ${i + 1}: lead cannot be "qualified" while fields are missing (${ctx.missingFields.join(', ')})`);
+      errors.push(
+        `step ${i + 1}: lead cannot be "qualified" while fields are missing (${ctx.missingFields.join(', ')})`,
+      );
     }
     seen.add(s.tool);
   }

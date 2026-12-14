@@ -20,12 +20,18 @@ async function askApproval(agent: Agent, out: RunOutput): Promise<RunOutput> {
   const r = out.result;
   console.log('\n--- Proposed CRM changes ---');
   for (const c of r.changeset.filter((c) => c.entity !== 'email_draft')) console.log(`  ${c.op} ${c.entity} ${c.id}`);
-  if (r.draft) console.log(`\n--- Draft reply (${r.draft.language}) ---\nSubject: ${r.draft.subject}\n\n${r.draft.body}\n`);
+  if (r.draft)
+    console.log(`\n--- Draft reply (${r.draft.language}) ---\nSubject: ${r.draft.subject}\n\n${r.draft.body}\n`);
   if (r.flags.length) console.log(`Flags: ${r.flags.join(', ')}`);
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ans = (await rl.question('Approve? [a]pprove / [r]eject: ')).trim().toLowerCase();
   rl.close();
-  return agent.resume(r.traceId, ans.startsWith('a') ? { action: 'approve', by: 'cli-user' } : { action: 'reject', by: 'cli-user', reason: 'rejected in CLI' });
+  return agent.resume(
+    r.traceId,
+    ans.startsWith('a')
+      ? { action: 'approve', by: 'cli-user' }
+      : { action: 'reject', by: 'cli-user', reason: 'rejected in CLI' },
+  );
 }
 
 async function main() {
@@ -41,10 +47,18 @@ async function main() {
     if (!pos[0]) throw new Error('usage: npm run agent -- <sample.json> [--live] [--auto-approve] [--dry-run]');
     const { id, message } = readSample(pos[0]);
     const { agent } = createRuntime({ live: flags.has('--live') });
-    let out = await agent.run(message, { caseId: id, autoApprove: flags.has('--auto-approve'), dryRun: flags.has('--dry-run') });
+    let out = await agent.run(message, {
+      caseId: id,
+      autoApprove: flags.has('--auto-approve'),
+      dryRun: flags.has('--dry-run'),
+    });
     if (out.pendingApproval) out = await askApproval(agent, out);
     console.log('\n' + out.summary + '\n');
-    console.log(JSON.stringify(out.result, null, 2));
+    if (out.result.draft)
+      console.log(
+        `--- Draft reply (${out.result.draft.language}, ${out.result.draft.status}) ---\nSubject: ${out.result.draft.subject}\n\n${out.result.draft.body}\n`,
+      );
+    console.log('--- Result JSON ---\n' + JSON.stringify(out.result, null, 2));
     return;
   }
   if (cmd === 'demo') {
@@ -55,11 +69,17 @@ async function main() {
       console.log(`\n=== ${id}: ${description} ===`);
       const out = await agent.run(message, { caseId: id, autoApprove: true });
       console.log(out.summary);
-      if (out.result.draft) console.log(`\n  Draft (${out.result.draft.language}) — ${out.result.draft.subject}\n  ${out.result.draft.body.replace(/\n/g, '\n  ')}`);
+      if (out.result.draft)
+        console.log(
+          `\n  Draft (${out.result.draft.language}) — ${out.result.draft.subject}\n  ${out.result.draft.body.replace(/\n/g, '\n  ')}`,
+        );
     }
     console.log('\nTraces are in ./traces — view one with: npm run trace -- <traceId>');
     return;
   }
   console.log('Commands: demo | run <sample.json> [--live] [--auto-approve] [--dry-run] | trace <traceId>');
 }
-main().catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+main().catch((e) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});

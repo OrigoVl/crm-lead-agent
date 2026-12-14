@@ -4,12 +4,27 @@ import type { Facts } from '../guardrails/policyGate';
 import { emptyFacts } from '../guardrails/policyGate';
 import type { SanitizedMessage } from '../guardrails/sanitize';
 import type { ToolResult } from '../tools/runTool';
-import type { AgentResult, ApprovalDecision, CrmChange, Decision, Flag, InboundMessage, LeadRequirements, PlanStep, TriageLabel } from '../schemas';
+import type {
+  AgentResult,
+  ApprovalDecision,
+  CrmChange,
+  Decision,
+  Flag,
+  InboundMessage,
+  LeadRequirements,
+  PlanStep,
+  TriageLabel,
+} from '../schemas';
 
 const last = <T>(def: () => T) => Annotation<T>({ reducer: (_a, b) => b, default: def });
 const append = <T>() => Annotation<T[]>({ reducer: (a, b) => a.concat(b), default: () => [] });
 
-export interface DraftState { language: 'en' | 'uk'; subject: string; body: string; status: string }
+export interface DraftState {
+  language: 'en' | 'uk';
+  subject: string;
+  body: string;
+  status: string;
+}
 
 export const AgentState = Annotation.Root({
   traceId: last<string>(() => ''),

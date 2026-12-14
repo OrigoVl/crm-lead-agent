@@ -16,7 +16,8 @@ beforeAll(async () => {
   base = await app.getUrl();
 });
 afterAll(() => app.close());
-const post = (path: string, body: unknown) => fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const post = (path: string, body: unknown) =>
+  fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 describe('HTTP API', () => {
   it('intake → pending_approval → approve → committed, and the trace is readable', async () => {

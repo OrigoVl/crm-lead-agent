@@ -7,6 +7,8 @@ async function bootstrap() {
   const app = await NestFactory.create(createAppModule({ live }), { logger: ['error', 'warn'] });
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
-  console.log(`Lead intake API on http://localhost:${port} (${live ? 'live LLM' : 'mock LLM: pass "sampleId":"BC-01" in the body'})`);
+  console.log(
+    `Lead intake API on http://localhost:${port} (${live ? 'live LLM' : 'mock LLM: pass "sampleId":"BC-01" in the body'})`,
+  );
 }
 bootstrap();

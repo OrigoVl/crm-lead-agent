@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export interface Prompt { name: string; version: string; text: string; tag: string }
+export interface Prompt {
+  name: string;
+  version: string;
+  text: string;
+  tag: string;
+}
 const DIR = fileURLToPath(new URL('../prompts/', import.meta.url));
 const cache = new Map<string, Prompt>();
 

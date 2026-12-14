@@ -18,7 +18,8 @@ function render(tpl: unknown, ctx: unknown): unknown {
     });
   }
   if (Array.isArray(tpl)) return tpl.map((x) => render(x, ctx));
-  if (tpl && typeof tpl === 'object') return Object.fromEntries(Object.entries(tpl).map(([k, v]) => [k, render(v, ctx)]));
+  if (tpl && typeof tpl === 'object')
+    return Object.fromEntries(Object.entries(tpl).map(([k, v]) => [k, render(v, ctx)]));
   return tpl;
 }
 
@@ -30,7 +31,10 @@ function render(tpl: unknown, ctx: unknown): unknown {
 export class MockLlmClient implements LlmClient {
   readonly calls: LlmRequest[] = [];
   private counters = new Map<string, number>();
-  constructor(private defaultCase?: string, private dir = FIXTURES) {}
+  constructor(
+    private defaultCase?: string,
+    private dir = FIXTURES,
+  ) {}
 
   async complete(req: LlmRequest): Promise<LlmResponse> {
     this.calls.push(req);
@@ -46,7 +50,8 @@ export class MockLlmClient implements LlmClient {
     if (fx.__error) throw new LlmError('LLM_TIMEOUT', String(fx.__error), true);
     const model = 'mock-llm';
     const inputTokens = Math.ceil((req.system.length + req.user.length) / 4);
-    if (typeof fx.__raw === 'string') return { text: fx.__raw, model, inputTokens, outputTokens: Math.ceil(fx.__raw.length / 4) };
+    if (typeof fx.__raw === 'string')
+      return { text: fx.__raw, model, inputTokens, outputTokens: Math.ceil(fx.__raw.length / 4) };
     const ctxMatch = /<context>\s*([\s\S]*?)\s*<\/context>/.exec(req.user);
     const ctx = ctxMatch ? JSON.parse(ctxMatch[1]!) : {};
     const text = JSON.stringify(render(fx, ctx));

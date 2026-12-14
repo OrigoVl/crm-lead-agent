@@ -8,7 +8,10 @@ export function createAppModule(opts: RuntimeOpts & { runtime?: { agent: Agent; 
   const rt = opts.runtime ?? createRuntime(opts);
   @Module({
     controllers: [LeadsController],
-    providers: [{ provide: AGENT, useValue: rt.agent }, { provide: TRACER, useValue: rt.tracer }],
+    providers: [
+      { provide: AGENT, useValue: rt.agent },
+      { provide: TRACER, useValue: rt.tracer },
+    ],
   })
   class AppModule {}
   return AppModule;

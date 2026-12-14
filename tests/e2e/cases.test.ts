@@ -31,7 +31,8 @@ describe('e2e: business cases BC-01..BC-12 (MockLLM, auto-approve)', () => {
 
       // database state after commit
       const after = counts(repo);
-      for (const t of Object.keys(exp.db)) expect(after[t as keyof typeof after] - before[t as keyof typeof before], `rows added to ${t}`).toBe(exp.db[t]);
+      for (const t of Object.keys(exp.db))
+        expect(after[t as keyof typeof after] - before[t as keyof typeof before], `rows added to ${t}`).toBe(exp.db[t]);
       if (exp.taskTypes) {
         const types = repo.all<{ type: string }>('tasks').map((t) => t.type);
         for (const t of exp.taskTypes) expect(types).toContain(t);

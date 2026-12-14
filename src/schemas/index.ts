@@ -36,17 +36,22 @@ const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 export function validateInbound(raw: unknown): InboundMessage {
   if (!raw || typeof raw !== 'object') throw new ValidationError('INVALID_INPUT', 'Input must be an object');
   const r = raw as Record<string, unknown>;
-  if (r.from === undefined || r.from === null || r.from === '') throw new ValidationError('MISSING_FROM', 'Field "from" is required');
-  if (typeof r.from !== 'string' || !EMAIL_RE.test(r.from.trim())) throw new ValidationError('INVALID_FROM', 'Field "from" must be a valid email');
-  if (typeof r.body !== 'string' || r.body.trim() === '') throw new ValidationError('EMPTY_BODY', 'Field "body" must not be empty');
+  if (r.from === undefined || r.from === null || r.from === '')
+    throw new ValidationError('MISSING_FROM', 'Field "from" is required');
+  if (typeof r.from !== 'string' || !EMAIL_RE.test(r.from.trim()))
+    throw new ValidationError('INVALID_FROM', 'Field "from" must be a valid email');
+  if (typeof r.body !== 'string' || r.body.trim() === '')
+    throw new ValidationError('EMPTY_BODY', 'Field "body" must not be empty');
   if (r.body.length > LIMITS.body) throw new ValidationError('BODY_TOO_LONG', `Body exceeds ${LIMITS.body} characters`);
   const subject = r.subject === undefined || r.subject === null ? '' : r.subject;
   if (typeof subject !== 'string') throw new ValidationError('INVALID_SUBJECT', 'Subject must be a string');
-  if (subject.length > LIMITS.subject) throw new ValidationError('SUBJECT_TOO_LONG', `Subject exceeds ${LIMITS.subject} characters`);
+  if (subject.length > LIMITS.subject)
+    throw new ValidationError('SUBJECT_TOO_LONG', `Subject exceeds ${LIMITS.subject} characters`);
   const channel = r.channel === 'form' || r.channel === 'portal' ? r.channel : 'email';
   let receivedAt: string | undefined;
   if (typeof r.receivedAt === 'string') {
-    if (Number.isNaN(Date.parse(r.receivedAt))) throw new ValidationError('INVALID_RECEIVED_AT', 'receivedAt must be an ISO date');
+    if (Number.isNaN(Date.parse(r.receivedAt)))
+      throw new ValidationError('INVALID_RECEIVED_AT', 'receivedAt must be an ISO date');
     receivedAt = r.receivedAt;
   }
   return { from: r.from.trim().toLowerCase(), subject, body: r.body, receivedAt, channel };
@@ -57,14 +62,20 @@ export const LeadRequirementsSchema = z.object({
   propertyType: nullish(PropertyType),
   sizeMin: nullish(z.number().positive()),
   sizeMax: nullish(z.number().positive()),
-  submarkets: z.array(z.string()).nullish().transform((v) => v ?? []),
+  submarkets: z
+    .array(z.string())
+    .nullish()
+    .transform((v) => v ?? []),
   budgetPerSqft: nullish(z.number().positive()),
   timeline: nullish(z.string().regex(/^\d{4}-\d{2}$/)),
   contactName: nullish(z.string()),
   companyName: nullish(z.string()),
   phone: nullish(z.string()),
   language: Language.catch('en'),
-  missingFields: z.array(z.string()).nullish().transform((v) => v ?? []),
+  missingFields: z
+    .array(z.string())
+    .nullish()
+    .transform((v) => v ?? []),
 });
 export type LeadRequirements = z.infer<typeof LeadRequirementsSchema>;
 
@@ -74,8 +85,14 @@ export const TriageOutputSchema = z.object({ label: TriageLabel, reason: z.strin
 
 export const PlanStepSchema = z.object({
   tool: z.string(),
-  args: z.record(z.string(), z.unknown()).nullish().transform((v) => v ?? {}),
-  why: z.string().nullish().transform((v) => v ?? ''),
+  args: z
+    .record(z.string(), z.unknown())
+    .nullish()
+    .transform((v) => v ?? {}),
+  why: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? ''),
 });
 export type PlanStep = z.infer<typeof PlanStepSchema>;
 export const PlanOutputSchema = z.object({ steps: z.array(PlanStepSchema) });
@@ -113,15 +130,31 @@ export const AgentResultSchema = z.object({
       requirements: LeadRequirementsSchema,
     })
     .nullable(),
-  contact: z.object({ action: z.string(), id: z.string().nullable(), name: z.string().nullable(), similarity: z.number().nullable() }).nullable(),
+  contact: z
+    .object({
+      action: z.string(),
+      id: z.string().nullable(),
+      name: z.string().nullable(),
+      similarity: z.number().nullable(),
+    })
+    .nullable(),
   company: z.object({ action: z.string(), id: z.string().nullable(), name: z.string().nullable() }).nullable(),
   matchedListings: z.array(
-    z.object({ id: z.string(), title: z.string(), submarket: z.string(), sizeSqft: z.number(), pricePerSqft: z.number(), matchScore: z.number() }),
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      submarket: z.string(),
+      sizeSqft: z.number(),
+      pricePerSqft: z.number(),
+      matchScore: z.number(),
+    }),
   ),
   assignedBroker: z.object({ id: z.string(), name: z.string(), reason: z.string() }).nullable(),
   changeset: z.array(CrmChangeSchema),
   draft: z.object({ language: Language, subject: z.string(), body: z.string(), status: z.string() }).nullable(),
   flags: z.array(FlagSchema),
-  errors: z.array(z.object({ code: z.string(), message: z.string(), node: z.string().optional(), retryable: z.boolean() })),
+  errors: z.array(
+    z.object({ code: z.string(), message: z.string(), node: z.string().optional(), retryable: z.boolean() }),
+  ),
 });
 export type AgentResult = z.infer<typeof AgentResultSchema>;
