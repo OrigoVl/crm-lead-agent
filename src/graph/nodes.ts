@@ -114,7 +114,7 @@ export function createNodes(deps: AgentDeps) {
       node: 'extract',
       prompt: loadPrompt('extract'),
       caseId: s.caseId,
-      user: wrapUntrusted(san, s.input!.from),
+      user: `${wrapUntrusted(san, s.input!.from)}\nKnown submarkets: ${knownSubmarkets(repo).join(', ')}`,
       schema: LeadRequirementsSchema,
     });
     return { extraction: normalizeRequirements(data, san.text, s.input!.from, repo), tokensUsed: tokens };
@@ -517,6 +517,14 @@ function need2(id: string | undefined): string {
   return id;
 }
 
+/** Placeholder strings small models sometimes emit instead of an empty value. */
+const JUNK_TOKENS = new Set(['null', 'none', 'n/a', 'na', 'unknown', 'undefined', 'not specified', 'unspecified', '-']);
+
+/** Known submarkets come from trusted CRM data, never from the email. */
+export function knownSubmarkets(repo: CrmRepo): string[] {
+  return [...new Set(repo.listings().map((l) => l.submarket))].sort();
+}
+
 /** Code-side normalisation + hallucination guard on LLM extraction. */
 export function normalizeRequirements(
   data: LeadRequirements,
@@ -525,12 +533,12 @@ export function normalizeRequirements(
   repo: CrmRepo,
 ): LeadRequirements {
   const lower = text.toLowerCase();
-  const known = [...new Set(repo.listings().map((l) => l.submarket))];
+  const known = knownSubmarkets(repo);
   const submarkets = [
     ...new Set(
       data.submarkets
         .map((s) => known.find((k) => k.toLowerCase() === s.trim().toLowerCase()) ?? s.trim())
-        .filter(Boolean),
+        .filter((s) => s && !JUNK_TOKENS.has(s.toLowerCase())),
     ),
   ];
   let { sizeMin, sizeMax } = data;
