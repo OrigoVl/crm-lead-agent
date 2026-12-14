@@ -106,6 +106,27 @@ export class CrmRepo {
     return this.db.prepare(`SELECT * FROM ${table}`).all() as T[];
   }
 
+  /** Read-only view for the browser UI: row counts and the latest rows. */
+  snapshot() {
+    const rows = (sql: string) => this.db.prepare(sql).all();
+    return {
+      counts: Object.fromEntries(
+        ['contacts', 'companies', 'leads', 'tasks', 'email_drafts', 'listings', 'brokers'].map((t) => [
+          t,
+          this.count(t),
+        ]),
+      ),
+      leads: rows(
+        'SELECT id, contact_id, status, score, broker_id, source_email, created_at FROM leads ORDER BY rowid DESC LIMIT 10',
+      ),
+      tasks: rows('SELECT id, lead_id, broker_id, type, priority, due_at FROM tasks ORDER BY rowid DESC LIMIT 10'),
+      drafts: rows(
+        'SELECT id, lead_id, to_email, subject, language, status FROM email_drafts ORDER BY rowid DESC LIMIT 5',
+      ),
+      brokers: rows('SELECT id, name, seniority, active_leads FROM brokers ORDER BY id'),
+    };
+  }
+
   /** Applies a staged changeset atomically. Any failure rolls the whole thing back. */
   applyChangeset(changes: CrmChange[]): void {
     const sorted = [...changes].sort((a, b) => ORDER.indexOf(a.entity) - ORDER.indexOf(b.entity));

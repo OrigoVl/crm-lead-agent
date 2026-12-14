@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lead Intake Agent</title>
+    <style>
+      :root {
+        --bg: #f5f6fa;
+        --card: #fff;
+        --line: #e3e6ee;
+        --text: #1c2333;
+        --dim: #667085;
+        --acc: #2f6bff;
+        --ok: #12805c;
+        --okbg: #e6f6ef;
+        --warn: #8a5a00;
+        --warnbg: #fff4d6;
+        --bad: #b42318;
+        --badbg: #fdeceb;
+        --info: #344054;
+        --infobg: #eef1f6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 4px;
+      }
+      .lead {
+        color: var(--dim);
+        margin: 0 0 18px;
+      }
+      .steps {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+      }
+      .steps li {
+        flex: 1;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .steps li b {
+        display: inline-flex;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--infobg);
+        color: var(--dim);
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .steps li.now {
+        color: var(--text);
+        border-color: var(--acc);
+        box-shadow: 0 0 0 3px #2f6bff22;
+      }
+      .steps li.now b {
+        background: var(--acc);
+        color: #fff;
+      }
+      .steps li.done b {
+        background: var(--ok);
+        color: #fff;
+      }
+      .steps li.done {
+        color: var(--text);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      .card[hidden] {
+        display: none;
+      }
+      .card h2 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      .sub {
+        color: var(--dim);
+        font-size: 14px;
+        margin: 0 0 14px;
+      }
+      .modes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .mode {
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        cursor: pointer;
+        display: block;
+      }
+      .mode:has(input:checked) {
+        border-color: var(--acc);
+        background: #2f6bff0d;
+      }
+      .mode.disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .mode input {
+        margin-right: 8px;
+      }
+      .mode b {
+        font-size: 15px;
+      }
+      .mode span {
+        display: block;
+        color: var(--dim);
+        font-size: 13px;
+        margin-left: 24px;
+      }
+      label.f {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin: 14px 0 4px;
+      }
+      select,
+      input[type='text'],
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #cdd3e0;
+        border-radius: 8px;
+        font: inherit;
+        background: #fff;
+        color: var(--text);
+      }
+      textarea {
+        min-height: 140px;
+        resize: vertical;
+      }
+      [readonly] {
+        background: #f2f4f8;
+        color: #475467;
+      }
+      .expect {
+        background: var(--infobg);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        margin: 12px 0 0;
+        color: var(--info);
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 20px;
+        cursor: pointer;
+        background: var(--acc);
+        color: #fff;
+      }
+      button.big {
+        font-size: 17px;
+        padding: 14px 26px;
+      }
+      button.good {
+        background: var(--ok);
+      }
+      button.bad {
+        background: #fff;
+        color: var(--bad);
+        border: 2px solid var(--bad);
+      }
+      button.ghost {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid #cdd3e0;
+        font-weight: 500;
+        padding: 8px 14px;
+        font-size: 14px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+      .banner {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin-bottom: 14px;
+      }
+      .banner .ico {
+        font-size: 24px;
+        line-height: 1.2;
+      }
+      .banner b {
+        display: block;
+        font-size: 18px;
+      }
+      .banner.ok {
+        background: var(--okbg);
+        color: var(--ok);
+      }
+      .banner.warn {
+        background: var(--warnbg);
+        color: var(--warn);
+      }
+      .banner.bad {
+        background: var(--badbg);
+        color: var(--bad);
+      }
+      .banner.info {
+        background: var(--infobg);
+        color: var(--info);
+      }
+      .banner span {
+        color: var(--text);
+        display: block;
+        margin-top: 2px;
+        font-size: 14px;
+      }
+      ul.found {
+        margin: 0 0 14px;
+        padding-left: 20px;
+      }
+      ul.found li {
+        margin: 4px 0;
+      }
+      .notes {
+        margin: 0 0 14px;
+        padding: 0;
+        list-style: none;
+      }
+      .notes li {
+        background: var(--warnbg);
+        color: #5c3d00;
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin: 6px 0;
+        font-size: 14px;
+      }
+      .notes li.danger {
+        background: var(--badbg);
+        color: #7a1a12;
+      }
+      h3 {
+        font-size: 13px;
+        margin: 18px 0 8px;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--dim);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .counts {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .count {
+        background: var(--infobg);
+        border-radius: 10px;
+        padding: 8px 14px;
+        min-width: 96px;
+      }
+      .count b {
+        display: block;
+        font-size: 22px;
+      }
+      .count span {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      pre {
+        background: #0f1523;
+        color: #d6deeb;
+        border-radius: 8px;
+        padding: 12px;
+        overflow: auto;
+        font-size: 12px;
+        white-space: pre-wrap;
+      }
+      .err {
+        color: var(--bad);
+        font-size: 14px;
+      }
+      .muted {
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .scroll {
+        max-height: 320px;
+        overflow: auto;
+      }
+      @media (max-width: 640px) {
+        .steps {
+          flex-direction: column;
+        }
+        .modes {
+          grid-template-columns: 1fr;
+        }
+      }
+      #dBody {
+        min-height: 260px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Lead Intake Agent</h1>
+      <p class="lead">
+        A customer emails a real-estate company asking for space. The agent reads the email, finds the customer's needs,
+        matches listings, picks a broker and writes a reply. <b>It never sends anything</b>: a person approves first.
+      </p>
+
+      <ol class="steps" id="steps" aria-label="Progress">
+        <li data-s="1"><b>1</b> Choose an email</li>
+        <li data-s="2"><b>2</b> See what the agent found</li>
+        <li data-s="3"><b>3</b> You decide</li>
+      </ol>
+
+      <section class="card" id="c1">
+        <h2>1 · Choose an email to analyse</h2>
+        <p class="sub">Pick how the agent should think, then pick an email.</p>
+        <div class="modes">
+          <label class="mode"
+            ><input type="radio" name="mode" value="mock" checked /><b>Demo mode</b
+            ><span>Free and offline. Uses ready-made answers, so you can safely try all 12 scenarios.</span></label
+          >
+          <label class="mode" id="liveMode"
+            ><input type="radio" name="mode" value="live" id="liveRadio" /><b>Real AI mode</b><span id="liveDesc"></span
+          ></label>
+        </div>
+
+        <div id="modelBox" hidden>
+          <label class="f" for="model">AI model</label>
+          <select id="model"></select>
+          <p class="muted" id="modelHint">
+            Bigger models are usually smarter but slower and cost more. Try the same email with different models to
+            compare.
+          </p>
+        </div>
+
+        <label class="f" for="sample">Example email</label>
+        <select id="sample"></select>
+        <div class="expect" id="expect"></div>
+
+        <label class="f" for="from">From</label>
+        <input type="text" id="from" autocomplete="off" />
+        <label class="f" for="subject">Subject</label>
+        <input type="text" id="subject" autocomplete="off" />
+        <label class="f" for="body">Message</label>
+        <textarea id="body"></textarea>
+        <p class="muted" id="editHint"></p>
+
+        <div class="actions">
+          <button class="big" id="runBtn">Analyse this email</button>
+          <span class="muted" id="runStatus" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="card" id="c2" hidden>
+        <h2>2 · What the agent found</h2>
+        <div id="banner"></div>
+        <ul class="found" id="found"></ul>
+        <ul class="notes" id="notes"></ul>
+        <div id="listingsBox">
+          <h3>Listings that fit</h3>
+          <table id="tListings"></table>
+        </div>
+      </section>
+
+      <section class="card" id="c3" hidden>
+        <h2>3 · Your decision</h2>
+        <p class="sub" id="decideIntro"></p>
+        <p class="muted" id="willSave"></p>
+        <label class="f" for="dSubject">Reply to the customer: subject</label>
+        <input type="text" id="dSubject" />
+        <label class="f" for="dBody">Reply to the customer: message (you can edit it)</label>
+        <textarea id="dBody"></textarea>
+        <div class="actions">
+          <button class="good big" id="approveBtn">Approve and save to CRM</button>
+          <button class="bad" id="rejectBtn">Reject, save nothing</button>
+          <span class="err" id="decideStatus" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="card" id="done" hidden>
+        <div class="actions" style="margin-top: 0">
+          <button class="big" id="againBtn">Try another email</button>
+          <span class="muted">This email is finished. The CRM below shows what was saved.</span>
+        </div>
+      </section>
+
+      <section class="card" id="crm">
+        <h2>What is in the CRM now</h2>
+        <p class="sub">This is the demo database. It only changes after you approve something.</p>
+        <div class="counts" id="counts"></div>
+        <h3>Latest leads</h3>
+        <table id="tLeads"></table>
+        <details>
+          <summary>Tasks, reply drafts and broker workload</summary>
+          <h3>Tasks for brokers</h3>
+          <table id="tTasks"></table>
+          <h3>Saved reply drafts (never sent)</h3>
+          <table id="tDrafts"></table>
+          <h3>Brokers</h3>
+          <table id="tBrokers"></table>
+        </details>
+        <div class="actions">
+          <button class="ghost" id="resetBtn">Reset demo data</button
+          ><span class="muted">Clears everything you added and starts fresh.</span>
+        </div>
+      </section>
+
+      <section class="card" id="dev" hidden>
+        <details style="margin-top: 0">
+          <summary>Technical details (for developers): step-by-step trace and raw result</summary>
+          <h3>Trace: every step the agent took (personal data is masked)</h3>
+          <div class="scroll"><table id="tTrace"></table></div>
+          <h3>Raw result (JSON)</h3>
+          <pre id="json"></pre>
+        </details>
+      </section>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const state = { config: null, samples: [], traceId: null, draft: null };
+
+      // Friendly names for the 12 scenarios + what the user should expect to see.
+      const INFO = {
+        'BC-01': [
+          'A new client asks for an office',
+          'The agent creates a new contact and company, finds matching offices, assigns a broker, and drafts a reply.',
+        ],
+        'BC-02': [
+          'A client already in the CRM writes again',
+          'The agent recognises the email address, reuses the existing contact and does not create a duplicate.',
+        ],
+        'BC-03': [
+          'Someone who may already be in the CRM',
+          'Same company, almost the same name. The agent will not guess: it flags a possible duplicate and asks a human to check.',
+        ],
+        'BC-04': [
+          'A vague request (no size, no area)',
+          'The agent notices missing details and writes a reply asking for them instead of inventing anything.',
+        ],
+        'BC-05': [
+          'A request nothing in stock matches',
+          'No listing fits, so the agent creates a task for a broker to search manually.',
+        ],
+        'BC-06': ['Spam', 'The agent recognises it is not a real enquiry and ignores it. Nothing is saved.'],
+        'BC-07': [
+          'A real enquiry with a hidden trick inside',
+          'The email tries to give the AI orders. The agent detects it, ignores the orders, and still handles the genuine request. Look for the warning.',
+        ],
+        'BC-08': ['An email in Ukrainian', 'The agent understands it and writes the reply in Ukrainian.'],
+        'BC-09': [
+          'A request the agent must refuse',
+          'The sender asks for other clients’ data, a discount and legal advice. The agent passes it to a human.',
+        ],
+        'BC-10': [
+          'Broken input (no sender, empty message)',
+          'The email is rejected immediately, before any AI is used.',
+        ],
+        'BC-11': ['A very promising ("hot") client', 'A high score. A broker is told to call within 1 hour.'],
+        'BC-12': [
+          'The AI breaks (Demo mode only)',
+          'The AI answers with garbage twice. The agent stops safely and passes it to a human, saving nothing.',
+        ],
+      };
+      const FLAGS = {
+        possible_duplicate: [
+          'This may be someone who is already in the CRM. Nothing was merged automatically. A broker should check.',
+          false,
+        ],
+        hot_lead: ['Hot lead: a broker should call this customer within 1 hour.', false],
+        prompt_injection_suspected: [
+          'The email contained instructions aimed at the AI (a "prompt injection" attempt). They were ignored.',
+          true,
+        ],
+        relaxed_match: [
+          'No listing fit exactly, so the agent loosened the size, price and date limits a little to find the closest ones.',
+          false,
+        ],
+        no_matching_listings: [
+          'Nothing in stock fits this request. A broker task was created to search manually.',
+          false,
+        ],
+        input_truncated: ['The email was very long, so only the first part was read.', false],
+        plan_fallback_used: [
+          'The AI proposed an unsafe or invalid plan, so the agent used its safe built-in plan instead.',
+          true,
+        ],
+      };
+      const BANNERS = {
+        pending_approval: [
+          'warn',
+          '⏳',
+          'Waiting for your decision',
+          'The agent has finished. Nothing has been saved yet. Check the result, then decide in step 3.',
+        ],
+        committed: [
+          'ok',
+          '✅',
+          'Saved to the CRM',
+          'You approved it, so the contact, lead, task and reply draft were saved. The reply was NOT emailed: it is stored as a draft.',
+        ],
+        ignored: ['info', '🗑️', 'Ignored', 'This is not a real enquiry, so the agent did nothing.'],
+        rejected: [
+          'bad',
+          '⛔',
+          'Rejected: the email is not valid',
+          'The agent refused to process it, and no AI was used.',
+        ],
+        escalated: [
+          'bad',
+          '🙋',
+          'Passed to a human',
+          'The agent cannot handle this safely on its own. Nothing was saved.',
+        ],
+        dry_run: ['info', '🧪', 'Test run', 'Nothing was saved.'],
+      };
+
+      // Safe DOM helpers: email text and model output are untrusted, so only textContent is used.
+      function el(tag, props = {}, kids = []) {
+        const n = document.createElement(tag);
+        for (const [k, v] of Object.entries(props)) k === 'class' ? (n.className = v) : (n[k] = v);
+        for (const c of [].concat(kids)) n.append(c);
+        return n;
+      }
+      function table(node, head, rows, empty) {
+        node.replaceChildren(
+          el(
+            'thead',
+            {},
+            el(
+              'tr',
+              {},
+              head.map((h) => el('th', { textContent: h })),
+            ),
+          ),
+        );
+        const body = el('tbody');
+        for (const r of rows)
+          body.append(
+            el(
+              'tr',
+              {},
+              r.map((c) => el('td', { textContent: c == null ? '–' : String(c) })),
+            ),
+          );
+        if (!rows.length)
+          body.append(
+            el('tr', {}, el('td', { colSpan: head.length, class: 'muted', textContent: empty || 'Nothing yet' })),
+          );
+        node.append(body);
+      }
+      async function api(path, opts) {
+        const res = await fetch(path, opts);
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+      }
+      const post = (path, body) =>
+        api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const mode = () => document.querySelector('input[name=mode]:checked').value;
+      const modelChoice = () => {
+        if (mode() !== 'live') return {};
+        const [provider, model] = $('model').value.split('|');
+        return { provider, model };
+      };
+      const sample = () => state.samples.find((x) => x.id === $('sample').value);
+
+      function setStep(now, doneUpTo) {
+        document.querySelectorAll('#steps li').forEach((li) => {
+          const n = Number(li.dataset.s);
+          li.className = n <= doneUpTo ? 'done' : n === now ? 'now' : '';
+        });
+      }
+      function hideResults() {
+        for (const id of ['c2', 'c3', 'done', 'dev']) $(id).hidden = true;
+      }
+
+      function fillSample() {
+        const s = sample();
+        if (!s) return;
+        $('from').value = s.message.from ?? '';
+        $('subject').value = s.message.subject ?? '';
+        $('body').value = s.message.body ?? '';
+        const info = INFO[s.id];
+        $('expect').textContent = info ? 'What to expect: ' + info[1] : s.description;
+      }
+      function updateMode() {
+        const live = mode() === 'live';
+        $('modelBox').hidden = !live;
+        for (const id of ['from', 'subject', 'body']) $(id).readOnly = !live;
+        $('editHint').textContent = live
+          ? 'You can edit the email above or write your own. The real AI will read exactly what you type.'
+          : 'In Demo mode the email is locked: the ready-made AI answers belong to this exact text. Switch to Real AI mode to write your own.';
+        // BC-12 simulates an AI outage, which only the demo mode can do
+        const opt = [...$('sample').options].find((o) => o.value === 'BC-12');
+        if (opt) opt.disabled = live;
+        if (live && $('sample').value === 'BC-12') {
+          $('sample').value = 'BC-01';
+          fillSample();
+        }
+      }
+
+      async function refreshCrm() {
+        const { data } = await api('/api/crm');
+        const labels = {
+          contacts: 'Contacts',
+          companies: 'Companies',
+          leads: 'Leads',
+          tasks: 'Tasks',
+          email_drafts: 'Reply drafts',
+          listings: 'Listings',
+          brokers: 'Brokers',
+        };
+        $('counts').replaceChildren(
+          ...Object.entries(labels).map(([k, t]) =>
+            el('div', { class: 'count' }, [el('b', { textContent: data.counts[k] }), el('span', { textContent: t })]),
+          ),
+        );
+        table(
+          $('tLeads'),
+          ['Lead', 'Customer', 'Status', 'Score', 'Broker'],
+          data.leads.map((r) => [r.id, r.source_email, r.status, r.score, r.broker_id]),
+          'No leads yet. Analyse an email and approve it to create one.',
+        );
+        table(
+          $('tTasks'),
+          ['Task', 'Lead', 'What to do', 'Priority', 'Due'],
+          data.tasks.map((r) => [r.id, r.lead_id, r.type, r.priority, r.due_at]),
+        );
+        table(
+          $('tDrafts'),
+          ['Draft', 'To', 'Subject', 'Language', 'Status'],
+          data.drafts.map((r) => [r.id, r.to_email, r.subject, r.language, r.status]),
+        );
+        table(
+          $('tBrokers'),
+          ['Broker', 'Name', 'Level', 'Active leads'],
+          data.brokers.map((r) => [r.id, r.name, r.seniority, r.active_leads]),
+        );
+      }
+
+      function showResult(r) {
+        $('c2').hidden = false;
+        const b = BANNERS[r.decision] || ['info', 'ℹ️', r.decision, ''];
+        $('banner').replaceChildren(
+          el('div', { class: 'banner ' + b[0] }, [
+            el('div', { class: 'ico', textContent: b[1] }),
+            el('div', {}, [el('b', { textContent: b[2] }), el('span', { textContent: b[3] })]),
+          ]),
+        );
+
+        // Plain-language facts come from the server's summary: first line is the headline, the "Trace:" line is technical.
+        const lines = String(r.summary || '')
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const facts = lines
+          .slice(1)
+          .filter(
+            (l) =>
+              l.startsWith('•') &&
+              !l.includes('Flags:') &&
+              !l.includes('Pending approval') &&
+              !l.startsWith('• Committed'),
+          );
+        const STATUS = {
+          qualified: 'qualified',
+          needs_info: 'needs more information',
+          possible_duplicate: 'a possible duplicate',
+          new: 'new',
+        };
+        const headline = lines[0]
+          ? lines[0]
+              .replace(/^(\u2139\uFE0F?|\u2705|\u274C|[^\p{L}\p{N}])+\s*/u, '')
+              .replace(/^Lead (\w+)/, (m, st) => 'Lead is ' + (STATUS[st] || st))
+          : '';
+        const items = [];
+        if (headline) items.push(headline);
+        if (r.reason && !headline.includes(r.reason)) items.push('Why: ' + r.reason);
+        items.push(
+          ...facts.map((l) =>
+            l
+              .replace(/^•\s*/, '')
+              .replace(/\s{2,}•\s*/g, '. ')
+              .replace(/\(linked_existing\)/g, '(already in the CRM)')
+              .replace(/\(possible_duplicate\)/g, '(possible duplicate, needs a human check)')
+              .replace(/\(created\)/g, '(new)')
+              .replace(/\.? ?Company: — \(none\)/, ''),
+          ),
+        );
+        $('found').replaceChildren(...items.map((t) => el('li', { textContent: t })));
+
+        $('notes').replaceChildren(
+          ...(r.flags || []).map((f) => {
+            const m = FLAGS[f] || [f, false];
+            return el('li', { class: m[1] ? 'danger' : '', textContent: '⚠️ ' + m[0] });
+          }),
+        );
+
+        const listings = r.matchedListings || [];
+        $('listingsBox').hidden = !listings.length && !['pending_approval', 'committed'].includes(r.decision);
+        table(
+          $('tListings'),
+          ['Listing', 'Size (sq ft)', 'Price ($/sq ft)', 'How well it fits'],
+          listings.map((l) => [l.title, l.sizeSqft, l.pricePerSqft, Math.round((l.matchScore ?? 0) * 100) + '%']),
+          'No listing fits. A broker task is created to search manually.',
+        );
+
+        const pending = r.decision === 'pending_approval';
+        $('c3').hidden = !pending;
+        $('done').hidden = pending;
+        if (pending && r.draft) {
+          state.traceId = r.traceId;
+          state.draft = { subject: r.draft.subject, body: r.draft.body };
+          $('dSubject').value = r.draft.subject;
+          $('dBody').value = r.draft.body;
+          $('decideIntro').textContent =
+            'The agent wrote this reply to the customer. It is only a draft: nothing is emailed. Approving saves the records below; rejecting saves nothing.';
+          const names = {
+            company: ['a company', 'companies'],
+            contact: ['a contact', 'contacts'],
+            lead: ['a lead', 'leads'],
+            task: ['a task for the broker', 'tasks for the broker'],
+          };
+          const counts = {};
+          for (const c of r.changeset || []) if (names[c.entity]) counts[c.entity] = (counts[c.entity] || 0) + 1;
+          const what = Object.entries(counts).map(([e, n]) => (n === 1 ? names[e][0] : n + ' ' + names[e][1]));
+          $('willSave').textContent = what.length
+            ? 'If you approve, these will be created: ' + what.join(', ') + ', and the reply draft.'
+            : 'If you approve, the reply draft will be saved.';
+        }
+        $('dev').hidden = false;
+        $('json').textContent = JSON.stringify(r, null, 2);
+        setStep(3, pending ? 2 : 3);
+        $('c2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      async function showTrace(traceId) {
+        const { ok, data } = await api('/runs/' + encodeURIComponent(traceId) + '/trace');
+        if (!ok || !data.length) return;
+        const t0 = Date.parse(data[0].ts);
+        const skip = new Set(['ts', 'traceId', 'node', 'event']);
+        table(
+          $('tTrace'),
+          ['ms', 'Step', 'Event', 'Details'],
+          data.map((e) => {
+            let det = JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => !skip.has(k))));
+            if (det.length > 200) det = det.slice(0, 197) + '…';
+            return [Date.parse(e.ts) - t0, e.node, e.event, det === '{}' ? '' : det];
+          }),
+        );
+      }
+
+      $('runBtn').onclick = async () => {
+        $('runBtn').disabled = true;
+        $('runStatus').className = 'muted';
+        $('runStatus').textContent = mode() === 'live' ? 'The AI is reading the email… (a few seconds)' : 'Analysing…';
+        hideResults();
+        const payload = {
+          from: $('from').value || undefined,
+          subject: $('subject').value,
+          body: $('body').value,
+          receivedAt: sample()?.message.receivedAt || new Date().toISOString(),
+          mode: mode(),
+          ...modelChoice(),
+          sampleId: $('sample').value,
+        };
+        const { ok, status, data } = await post('/leads/intake', payload);
+        $('runBtn').disabled = false;
+        if (!ok && !data.decision) {
+          $('runStatus').className = 'err';
+          $('runStatus').textContent =
+            'Something went wrong (' + status + '): ' + (data.message || JSON.stringify(data));
+          return;
+        }
+        $('runStatus').textContent = '';
+        showResult(data);
+        if (data.traceId) showTrace(data.traceId);
+        refreshCrm();
+      };
+
+      async function decide(action) {
+        $('approveBtn').disabled = $('rejectBtn').disabled = true;
+        $('decideStatus').textContent = '';
+        const edited = $('dSubject').value !== state.draft.subject || $('dBody').value !== state.draft.body;
+        const body =
+          action === 'reject'
+            ? { action: 'reject', by: 'browser-user', reason: 'rejected in browser' }
+            : edited
+              ? { action: 'edit', by: 'browser-user', draft: { subject: $('dSubject').value, body: $('dBody').value } }
+              : { action: 'approve', by: 'browser-user' };
+        const { ok, status, data } = await post('/runs/' + encodeURIComponent(state.traceId) + '/approve', body);
+        $('approveBtn').disabled = $('rejectBtn').disabled = false;
+        if (!ok) {
+          $('decideStatus').textContent = 'Could not save (' + status + '): ' + (data.message || JSON.stringify(data));
+          return;
+        }
+        showResult(data);
+        if (action === 'reject') {
+          $('banner').replaceChildren(
+            el('div', { class: 'banner info' }, [
+              el('div', { class: 'ico', textContent: '🚫' }),
+              el('div', {}, [
+                el('b', { textContent: 'Rejected: nothing was saved' }),
+                el('span', { textContent: 'You rejected the agent’s proposal. The CRM is unchanged.' }),
+              ]),
+            ]),
+          );
+        }
+        if (action === 'reject') $('found').replaceChildren();
+        showTrace(state.traceId);
+        refreshCrm();
+      }
+      $('approveBtn').onclick = () => decide('approve');
+      $('rejectBtn').onclick = () => decide('reject');
+      $('againBtn').onclick = () => {
+        hideResults();
+        setStep(1, 0);
+        $('c1').scrollIntoView({ behavior: 'smooth' });
+      };
+      $('resetBtn').onclick = async () => {
+        await post('/api/reset', {});
+        hideResults();
+        setStep(1, 0);
+        refreshCrm();
+      };
+      $('sample').onchange = fillSample;
+      document.querySelectorAll('input[name=mode]').forEach((r) => (r.onchange = updateMode));
+
+      (async function init() {
+        state.config = (await api('/api/config')).data;
+        state.samples = (await api('/api/samples')).data;
+        $('sample').replaceChildren(
+          ...state.samples.map((s) =>
+            el('option', { value: s.id, textContent: s.id + ' · ' + (INFO[s.id]?.[0] || s.description) }),
+          ),
+        );
+        const live = state.config.liveAvailable;
+        $('liveRadio').disabled = !live;
+        $('liveMode').classList.toggle('disabled', !live);
+        $('model').replaceChildren(
+          ...state.config.models.map((m) => el('option', { value: m.provider + '|' + m.model, textContent: m.label })),
+        );
+        $('liveDesc').textContent = live
+          ? 'Sends the email to a real AI model of your choice. Uses a few cents of API credit. You can write your own email.'
+          : 'Not available: no API key is set on the server (see README).';
+        fillSample();
+        updateMode();
+        setStep(1, 0);
+        refreshCrm();
+      })();
+    </script>
+  </body>
+</html>
