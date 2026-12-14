@@ -1,0 +1,15 @@
+{
+  "propertyType": "industrial",
+  "sizeMin": 200000,
+  "sizeMax": 200000,
+  "submarkets": [
+    "Downtown"
+  ],
+  "budgetPerSqft": 8,
+  "timeline": "2027-01",
+  "contactName": "Irina Volkova",
+  "companyName": "Vostok Freight",
+  "phone": null,
+  "language": "en",
+  "missingFields": []
+}

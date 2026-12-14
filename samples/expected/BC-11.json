@@ -1,0 +1,43 @@
+{
+  "id": "BC-11",
+  "decision": "committed",
+  "triage": "relevant",
+  "contact": "linked_existing",
+  "company": "linked_existing",
+  "leadStatus": "qualified",
+  "score": 85,
+  "listings": {
+    "min": 3
+  },
+  "broker": "b_3",
+  "taskTypes": [
+    "follow_up",
+    "call_within_1h"
+  ],
+  "flags": [
+    "hot_lead"
+  ],
+  "notFlags": [
+    "possible_duplicate"
+  ],
+  "db": {
+    "contacts": 0,
+    "companies": 0,
+    "leads": 1,
+    "tasks": 2,
+    "email_drafts": 1
+  },
+  "draftLanguage": "en",
+  "extraction": {
+    "propertyType": "industrial",
+    "sizeMin": 20000,
+    "sizeMax": 30000,
+    "submarkets": [
+      "Airport"
+    ],
+    "budgetPerSqft": 12,
+    "timeline": "2027-02",
+    "companyName": "Northwind Traders",
+    "language": "en"
+  }
+}

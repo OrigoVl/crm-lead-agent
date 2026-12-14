@@ -1,0 +1,40 @@
+{
+  "id": "BC-02",
+  "decision": "committed",
+  "triage": "relevant",
+  "contact": "linked_existing",
+  "company": "linked_existing",
+  "leadStatus": "qualified",
+  "score": 65,
+  "listings": {
+    "min": 3
+  },
+  "broker": "b_4",
+  "taskTypes": [
+    "follow_up"
+  ],
+  "flags": [],
+  "notFlags": [
+    "hot_lead"
+  ],
+  "db": {
+    "contacts": 0,
+    "companies": 0,
+    "leads": 1,
+    "tasks": 1,
+    "email_drafts": 1
+  },
+  "draftLanguage": "en",
+  "extraction": {
+    "propertyType": "office",
+    "sizeMin": 12000,
+    "sizeMax": 15000,
+    "submarkets": [
+      "Downtown"
+    ],
+    "budgetPerSqft": 45,
+    "timeline": "2027-06",
+    "companyName": "Acme Corp",
+    "language": "en"
+  }
+}

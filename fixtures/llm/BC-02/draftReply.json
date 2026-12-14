@@ -1,0 +1,4 @@
+{
+  "subject": "Commercial space options in {{requirements.submarkets.0}}",
+  "body": "Hi {{contactFirstName}},\n\nThank you for your enquiry. Based on your requirements, these options are currently available:\n\n1. {{listings.0.title}} — {{listings.0.sizeSqft}} sq ft at ${{listings.0.pricePerSqft}}/sq ft\n2. {{listings.1.title}} — {{listings.1.sizeSqft}} sq ft at ${{listings.1.pricePerSqft}}/sq ft\n3. {{listings.2.title}} — {{listings.2.sizeSqft}} sq ft at ${{listings.2.pricePerSqft}}/sq ft\n\nWould you be free for a short call this week to discuss these and arrange viewings?\n\nBest regards,\n{{broker.name}}"
+}

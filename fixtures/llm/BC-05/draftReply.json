@@ -1,0 +1,4 @@
+{
+  "subject": "Your industrial space enquiry",
+  "body": "Hi {{contactFirstName}},\n\nThank you for your enquiry. We do not have an exact match in our current inventory, so one of our brokers will search manually and come back to you with suitable options shortly.\n\nBest regards,\n{{broker.name}}"
+}

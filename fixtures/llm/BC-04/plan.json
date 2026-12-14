@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "tool": "search_contacts",
+      "args": {},
+      "why": "needed for search_contacts"
+    },
+    {
+      "tool": "search_companies",
+      "args": {},
+      "why": "needed for search_companies"
+    },
+    {
+      "tool": "score_lead",
+      "args": {},
+      "why": "needed for score_lead"
+    },
+    {
+      "tool": "assign_broker",
+      "args": {},
+      "why": "needed for assign_broker"
+    },
+    {
+      "tool": "propose_upsert_contact",
+      "args": {},
+      "why": "needed for propose_upsert_contact"
+    },
+    {
+      "tool": "propose_create_lead",
+      "args": {},
+      "why": "needed for propose_create_lead"
+    },
+    {
+      "tool": "propose_create_task",
+      "args": {},
+      "why": "needed for propose_create_task"
+    }
+  ]
+}

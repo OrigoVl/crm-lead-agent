@@ -1,0 +1,4 @@
+{
+  "subject": "Your office space enquiry — a few quick questions",
+  "body": "Hi {{contactFirstName}},\n\nThanks for reaching out. To find the right space for you, could you please tell us:\n- the approximate size of space you need (square footage)\n- the area or neighbourhood you prefer\n\nOnce we hear back, we will send matching options.\n\nBest regards,\n{{broker.name}}"
+}

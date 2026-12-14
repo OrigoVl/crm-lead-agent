@@ -1,0 +1,33 @@
+{
+  "id": "BC-04",
+  "decision": "committed",
+  "triage": "relevant",
+  "contact": "created",
+  "leadStatus": "needs_info",
+  "listings": {
+    "max": 0
+  },
+  "taskTypes": [
+    "follow_up_missing_info"
+  ],
+  "flags": [],
+  "notFlags": [
+    "hot_lead"
+  ],
+  "db": {
+    "contacts": 1,
+    "companies": 0,
+    "leads": 1,
+    "tasks": 1,
+    "email_drafts": 1
+  },
+  "draftLanguage": "en",
+  "missing": [
+    "size",
+    "submarkets"
+  ],
+  "extraction": {
+    "propertyType": "office",
+    "language": "en"
+  }
+}

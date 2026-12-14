@@ -1,0 +1,15 @@
+{
+  "propertyType": "office",
+  "sizeMin": 6000,
+  "sizeMax": 8000,
+  "submarkets": [
+    "Midtown"
+  ],
+  "budgetPerSqft": 38,
+  "timeline": "2027-06",
+  "contactName": "Priya Nair",
+  "companyName": "Brightline Analytics",
+  "phone": "+1 512 555 0142",
+  "language": "en",
+  "missingFields": []
+}

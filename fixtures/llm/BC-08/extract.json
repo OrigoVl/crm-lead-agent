@@ -1,0 +1,15 @@
+{
+  "propertyType": "office",
+  "sizeMin": 3000,
+  "sizeMax": 4000,
+  "submarkets": [
+    "Westside"
+  ],
+  "budgetPerSqft": 35,
+  "timeline": "2027-05",
+  "contactName": "Ольга Шевченко",
+  "companyName": null,
+  "phone": null,
+  "language": "uk",
+  "missingFields": []
+}

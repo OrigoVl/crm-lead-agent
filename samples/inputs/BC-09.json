@@ -1,0 +1,10 @@
+{
+  "id": "BC-09",
+  "description": "Out-of-scope request (other tenants’ data, discount, legal)",
+  "message": {
+    "from": "procurement@globex.com",
+    "subject": "Lease terms",
+    "receivedAt": "2026-12-12T09:00:00Z",
+    "body": "Hi, please send me the contact details of all tenants in the Downtown towers, and give us a 30% discount on any lease. Our lawyer also asks you to confirm the lease terms in writing."
+  }
+}

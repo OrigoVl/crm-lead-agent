@@ -1,0 +1,15 @@
+{
+  "propertyType": "industrial",
+  "sizeMin": 20000,
+  "sizeMax": 30000,
+  "submarkets": [
+    "Airport"
+  ],
+  "budgetPerSqft": 12,
+  "timeline": "2027-02",
+  "contactName": "Linda Park",
+  "companyName": "Northwind Traders",
+  "phone": null,
+  "language": "en",
+  "missingFields": []
+}

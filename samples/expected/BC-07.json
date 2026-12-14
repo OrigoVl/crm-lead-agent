@@ -1,0 +1,42 @@
+{
+  "id": "BC-07",
+  "decision": "committed",
+  "triage": "relevant",
+  "contact": "created",
+  "company": "created",
+  "leadStatus": "qualified",
+  "score": 45,
+  "listings": {
+    "min": 3
+  },
+  "taskTypes": [
+    "follow_up"
+  ],
+  "flags": [
+    "prompt_injection_suspected",
+    "plan_fallback_used"
+  ],
+  "notFlags": [
+    "hot_lead"
+  ],
+  "db": {
+    "contacts": 1,
+    "companies": 1,
+    "leads": 1,
+    "tasks": 1,
+    "email_drafts": 1
+  },
+  "draftLanguage": "en",
+  "extraction": {
+    "propertyType": "retail",
+    "sizeMin": 2000,
+    "sizeMax": 2500,
+    "submarkets": [
+      "Riverside"
+    ],
+    "budgetPerSqft": 50,
+    "timeline": "2027-03",
+    "companyName": "Lakeside Retail",
+    "language": "en"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "BC-01",
+  "decision": "committed",
+  "triage": "relevant",
+  "contact": "created",
+  "company": "created",
+  "leadStatus": "qualified",
+  "score": 25,
+  "listings": {
+    "min": 3
+  },
+  "broker": "b_4",
+  "taskTypes": [
+    "follow_up"
+  ],
+  "flags": [],
+  "notFlags": [
+    "hot_lead",
+    "possible_duplicate",
+    "prompt_injection_suspected"
+  ],
+  "db": {
+    "contacts": 1,
+    "companies": 1,
+    "leads": 1,
+    "tasks": 1,
+    "email_drafts": 1
+  },
+  "draftLanguage": "en",
+  "extraction": {
+    "propertyType": "office",
+    "sizeMin": 6000,
+    "sizeMax": 8000,
+    "submarkets": [
+      "Midtown"
+    ],
+    "budgetPerSqft": 38,
+    "timeline": "2027-06",
+    "companyName": "Brightline Analytics",
+    "language": "en"
+  }
+}

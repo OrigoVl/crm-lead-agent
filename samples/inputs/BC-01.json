@@ -1,0 +1,10 @@
+{
+  "id": "BC-01",
+  "description": "New client, complete data",
+  "message": {
+    "from": "priya.nair@brightline.io",
+    "subject": "Office space for our analytics team",
+    "receivedAt": "2026-12-12T09:00:00Z",
+    "body": "Hi,\n\nWe are Brightline Analytics and we're looking for office space in Midtown for our growing team. We need roughly 6,000-8,000 sq ft, with a budget of up to $38 per sq ft. Ideal move-in is June 2027.\n\nCould you send some options?\n\nThanks,\nPriya Nair\nBrightline Analytics\n+1 512 555 0142"
+  }
+}

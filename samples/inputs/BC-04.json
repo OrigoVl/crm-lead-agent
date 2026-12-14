@@ -1,0 +1,10 @@
+{
+  "id": "BC-04",
+  "description": "Incomplete request (no size, no location)",
+  "message": {
+    "from": "dan.cooper@gmail.com",
+    "subject": "Office space",
+    "receivedAt": "2026-12-12T09:00:00Z",
+    "body": "Hi, we're a small startup (about 8 people) looking for some office space soon. Can you help?\n\nDan"
+  }
+}

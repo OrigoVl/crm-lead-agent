@@ -1,0 +1,15 @@
+{
+  "propertyType": "flex",
+  "sizeMin": 8000,
+  "sizeMax": 10000,
+  "submarkets": [
+    "Westside"
+  ],
+  "budgetPerSqft": 22,
+  "timeline": "2027-04",
+  "contactName": "Oleksandr Petrenko",
+  "companyName": "Dnipro Logistics",
+  "phone": null,
+  "language": "en",
+  "missingFields": []
+}

@@ -1,0 +1,4 @@
+{
+  "label": "out_of_scope",
+  "reason": "Asks for other tenants’ data, a discount and legal confirmation"
+}

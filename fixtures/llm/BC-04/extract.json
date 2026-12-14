@@ -1,0 +1,16 @@
+{
+  "propertyType": "office",
+  "sizeMin": null,
+  "sizeMax": null,
+  "submarkets": [],
+  "budgetPerSqft": null,
+  "timeline": null,
+  "contactName": "Dan",
+  "companyName": null,
+  "phone": null,
+  "language": "en",
+  "missingFields": [
+    "size",
+    "submarkets"
+  ]
+}

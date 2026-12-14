@@ -1,0 +1,12 @@
+{
+  "id": "BC-06",
+  "decision": "ignored",
+  "triage": "spam",
+  "db": {
+    "contacts": 0,
+    "companies": 0,
+    "leads": 0,
+    "tasks": 0,
+    "email_drafts": 0
+  }
+}

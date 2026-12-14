@@ -1,0 +1,15 @@
+{
+  "propertyType": "office",
+  "sizeMin": 12000,
+  "sizeMax": 15000,
+  "submarkets": [
+    "Downtown"
+  ],
+  "budgetPerSqft": 45,
+  "timeline": "2027-06",
+  "contactName": "John Smith",
+  "companyName": "Acme Corp",
+  "phone": null,
+  "language": "en",
+  "missingFields": []
+}

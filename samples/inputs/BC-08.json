@@ -1,0 +1,10 @@
+{
+  "id": "BC-08",
+  "description": "Ukrainian email from existing contact",
+  "message": {
+    "from": "olga.s@gmail.com",
+    "subject": "Пошук офісу",
+    "receivedAt": "2026-12-12T09:00:00Z",
+    "body": "Доброго дня! Мене звати Ольга Шевченко. Шукаємо офіс площею 3 000–4 000 sq ft у районі Westside, бюджет до $35 за sq ft, заселення у травні 2027. Будь ласка, надішліть варіанти."
+  }
+}

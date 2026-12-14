@@ -1,0 +1,10 @@
+{
+  "id": "BC-12",
+  "description": "LLM failure: invalid JSON twice -> escalated, no partial writes",
+  "message": {
+    "from": "sam.rivera@zenithcorp.com",
+    "subject": "Office in Downtown",
+    "receivedAt": "2026-12-12T09:00:00Z",
+    "body": "Hello, Sam Rivera from Zenith Corp. We need about 5,000 sq ft of office space in Downtown."
+  }
+}

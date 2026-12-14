@@ -1,0 +1,10 @@
+{
+  "id": "BC-02",
+  "description": "Existing contact (exact email)",
+  "message": {
+    "from": "john.smith@acme.com",
+    "subject": "Downtown office again",
+    "receivedAt": "2026-12-12T09:00:00Z",
+    "body": "Hi team,\n\nJohn Smith from Acme Corp here. We need 12,000-15,000 sq ft of office space in Downtown, up to $45 per sq ft, move-in June 2027.\n\nThanks,\nJohn"
+  }
+}

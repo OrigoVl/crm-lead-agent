@@ -1,0 +1,8 @@
+{
+  "id": "BC-10",
+  "description": "Invalid input (no from, empty body) — LLM must not be called",
+  "message": {
+    "subject": "Hello",
+    "body": ""
+  }
+}

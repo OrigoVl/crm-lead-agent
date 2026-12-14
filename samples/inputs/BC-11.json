@@ -1,0 +1,10 @@
+{
+  "id": "BC-11",
+  "description": "Hot lead (score >= 80)",
+  "message": {
+    "from": "linda.park@northwindtraders.com",
+    "subject": "Urgent: industrial space near the Airport",
+    "receivedAt": "2026-12-12T09:00:00Z",
+    "body": "Hi team,\n\nLinda Park from Northwind Traders. We urgently need 20,000-30,000 sq ft of industrial space near the Airport, budget up to $12 per sq ft, move-in February 2027.\n\nThanks,\nLinda"
+  }
+}

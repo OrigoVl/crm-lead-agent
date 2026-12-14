@@ -1,0 +1,15 @@
+{
+  "propertyType": "retail",
+  "sizeMin": 2000,
+  "sizeMax": 2500,
+  "submarkets": [
+    "Riverside"
+  ],
+  "budgetPerSqft": 50,
+  "timeline": "2027-03",
+  "contactName": "Marcus Lee",
+  "companyName": "Lakeside Retail",
+  "phone": null,
+  "language": "en",
+  "missingFields": []
+}

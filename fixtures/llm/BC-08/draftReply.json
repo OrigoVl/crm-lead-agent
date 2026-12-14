@@ -1,0 +1,4 @@
+{
+  "subject": "Варіанти комерційних приміщень у {{requirements.submarkets.0}}",
+  "body": "Доброго дня, {{contactFirstName}}!\n\nДякуємо за ваш запит. Зараз доступні такі варіанти:\n\n1. {{listings.0.title}} — {{listings.0.sizeSqft}} sq ft, ${{listings.0.pricePerSqft}}/sq ft\n2. {{listings.1.title}} — {{listings.1.sizeSqft}} sq ft, ${{listings.1.pricePerSqft}}/sq ft\n3. {{listings.2.title}} — {{listings.2.sizeSqft}} sq ft, ${{listings.2.pricePerSqft}}/sq ft\n\nЧи зручно вам коротко поговорити цього тижня та домовитися про огляд?\n\nЗ повагою,\n{{broker.name}}"
+}
